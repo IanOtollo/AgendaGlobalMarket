@@ -220,16 +220,22 @@ const live = [];
     if (opts.paid) Object.assign(wo, { payments: [{ id: `${id}-pay`, amount: opts.paid, method: p3(["Cash", "M-Pesa", "Bank"]), at: wo.createdAt }] });
     live.push(wo);
   };
-  const day = (k) => ymd(new Date(Date.now() + k * 86400000));
+  // Operations start on Saturday 5 December 2026: nothing is scheduled before then. If the seed is run on or after that
+  // day, "today" is used instead, so the dashboard always has jobs for today.
+  const todayStr = ymd(new Date());
+  const START = todayStr > "2026-12-05" ? todayStr : "2026-12-05";
+  const day = (k) => ymd(new Date(new Date(START + "T12:00:00Z").getTime() + k * 86400000));
+  const past = (k) => ymd(new Date(Date.now() - k * 86400000)); // history, always before today
   const hr = new Date().getHours();
+  const nowHour = START === todayStr ? Math.max(6, Math.min(20, hr - 1)) : 8;
   for (let i = 0; i < 14; i++) make("new", { unassigned: true, urgent: i < 4 });                 // awaiting assignment
-  for (let i = 0; i < 8; i++) make("in_progress", { date: day(0), time: `${String(Math.max(6, Math.min(20, hr - 1))).padStart(2, "0")}:00`, duration: 3 }); // on a job now
+  for (let i = 0; i < 8; i++) make("in_progress", { date: day(0), time: `${String(nowHour).padStart(2, "0")}:00`, duration: 3 }); // on a job from the first day
   for (let i = 0; i < 6; i++) make("scheduled", { date: day(0), urgent: i === 0 });             // later today
-  for (let i = 0; i < 16; i++) make("scheduled", { date: day(1 + Math.floor(r3() * 7)) });      // the coming week
-  for (let i = 0; i < 5; i++) make("cancelled", { date: day(-1 - Math.floor(r3() * 5)) });
+  for (let i = 0; i < 16; i++) make("scheduled", { date: day(1 + Math.floor(r3() * 13)) });     // the next two weeks
+  for (let i = 0; i < 5; i++) make("cancelled", { date: past(1 + Math.floor(r3() * 5)) });
   for (let i = 0; i < 8; i++) {                                                                  // done, but money still owed
     const before = live.length;
-    make("completed", { date: day(-1 - Math.floor(r3() * 6)) });
+    make("completed", { date: past(1 + Math.floor(r3() * 6)) });
     const w = live[before];
     if (i % 2) w.payments = [{ id: `${w.id}-pay`, amount: Math.round(w.price * 0.4 / 50) * 50, method: "M-Pesa", at: w.createdAt }];
   }
