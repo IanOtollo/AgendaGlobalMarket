@@ -126,12 +126,12 @@ export default function Reports() {
 
       <p className="mb-3 hidden text-sm print:block">{settings.businessName} · Report for {period} · {rows.length} job{rows.length === 1 ? "" : "s"}</p>
 
-      <dl className={cn(card, "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6")}>
+      <dl className={cn(card, "grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-6")}>
         {kpis.map((k) => (
-          <div key={k.label} className="border-b border-r border-border p-4 [&:nth-child(2n)]:border-r-0 sm:[&:nth-child(2n)]:border-r sm:[&:nth-child(3n)]:border-r-0 lg:[&:nth-child(3n)]:border-r lg:[&:nth-child(6n)]:border-r-0 lg:border-b-0">
+          <div key={k.label} className="border-b border-r border-border p-4 [&:nth-child(2n)]:border-r-0 sm:[&:nth-child(2n)]:border-r sm:[&:nth-child(3n)]:border-r-0 2xl:[&:nth-child(3n)]:border-r 2xl:[&:nth-child(6n)]:border-r-0 2xl:border-b-0">
             <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{k.label}</dt>
-            <dd className="mt-1.5 truncate text-xl font-semibold tracking-tight">{k.value}</dd>
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">{k.note}</p>
+            <dd className="mt-1.5 break-words text-xl font-semibold tracking-tight">{k.value}</dd>
+            <p className="mt-0.5 text-xs text-muted-foreground">{k.note}</p>
           </div>
         ))}
       </dl>

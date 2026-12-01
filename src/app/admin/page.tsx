@@ -60,7 +60,7 @@ export default function Dashboard() {
         {kpis.map((k) => (
           <div key={k.label} className="border-b border-border p-5 last:border-b-0 lg:border-b-0">
             <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{k.label}</dt>
-            <dd className="mt-2 text-2xl font-semibold tracking-tight">{k.value}</dd>
+            <dd className="mt-2 break-words text-2xl font-semibold tracking-tight">{k.value}</dd>
           </div>
         ))}
       </dl>
