@@ -28,7 +28,10 @@ export default function Invoice() {
         <Button onClick={() => window.print()}><Printer className="h-4 w-4" /> Print or save as PDF</Button>
       </div>
 
-      <article className="mx-auto max-w-3xl rounded-lg border border-border/50 bg-card p-8 print:max-w-none print:rounded-none print:border-0 print:p-0 sm:p-12">
+      {/* The sheet is exactly A4 (210 x 297 mm) with a 15 mm margin. margin:0 on the page removes the browser's own header and footer;
+          the padding below is the margin. A job with many lines flows onto a second A4 page instead of being cut. */}
+      <style>{"@page { size: A4 portrait; margin: 0; }"}</style>
+      <article className="mx-auto flex w-full max-w-[210mm] flex-col rounded-lg border border-border/50 bg-card p-6 [print-color-adjust:exact] sm:min-h-[297mm] sm:p-[15mm] print:min-h-[296mm] print:w-[210mm] print:max-w-none print:rounded-none print:border-0 print:p-[15mm]">
         <header className="flex flex-wrap items-start justify-between gap-6">
           <div>
             <span className="flex items-center gap-3 font-semibold">
@@ -92,7 +95,8 @@ export default function Invoice() {
           </section>
         )}
 
-        <footer className="mt-12 border-t border-border/60 pt-6 text-center text-xs text-muted-foreground">
+        <div className="h-12 shrink-0" aria-hidden />
+        <footer className="mt-auto border-t border-border/60 pt-6 text-center text-xs text-muted-foreground">
           Thank you for choosing {settings.businessName}. {BRAND.tagline}
         </footer>
       </article>
