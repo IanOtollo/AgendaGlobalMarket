@@ -83,3 +83,36 @@ export const photoUrl = query({
   args: { id: v.id("_storage") },
   handler: async (ctx, { id }) => ctx.storage.getUrl(id),
 });
+
+// Pro password hashes. They live in `meta` under "cred:<providerId>" and are never returned by getAll or getPublic.
+export const getCredential = query({
+  args: { secret: v.string(), key: v.string() },
+  handler: async (ctx, { secret, key }) => { guard(secret); return await meta(ctx, `cred:${key}`); },
+});
+export const setCredential = mutation({
+  args: { secret: v.string(), key: v.string(), value: v.string() },
+  handler: async (ctx, { secret, key, value }) => {
+    guard(secret);
+    const row = await ctx.db.query("meta").withIndex("by_key", (q) => q.eq("key", `cred:${key}`)).unique();
+    if (row) await ctx.db.patch(row._id, { value }); else await ctx.db.insert("meta", { key: `cred:${key}`, value });
+  },
+});
+
+// Sign-in throttling that is shared by every server instance (a per-process counter would let an attacker spread guesses across
+// instances). Keys are hashed by the caller, so no email or phone is stored. op: "check" (is this key locked?), "fail" (record a
+// failed attempt), "clear" (forget the key after a successful sign-in).
+export const throttle = mutation({
+  args: { secret: v.string(), key: v.string(), op: v.string(), limit: v.number(), windowMs: v.number() },
+  handler: async (ctx, { secret, key, op, limit, windowMs }) => {
+    guard(secret);
+    const name = `rl:${key}`;
+    const row = await ctx.db.query("meta").withIndex("by_key", (q) => q.eq("key", name)).unique();
+    const now = Date.now();
+    const hits = ((row?.value as number[] | undefined) ?? []).filter((t) => now - t < windowMs);
+    if (op === "clear") { if (row) await ctx.db.delete(row._id); return { blocked: false, retryMs: 0 }; }
+    if (op === "fail") hits.push(now);
+    if (row) await ctx.db.patch(row._id, { value: hits }); else if (hits.length) await ctx.db.insert("meta", { key: name, value: hits });
+    const blocked = hits.length >= limit;
+    return { blocked, retryMs: blocked ? Math.max(0, windowMs - (now - hits[0])) : 0 };
+  },
+});

@@ -149,3 +149,40 @@ test("signed-in admin can read data; writes need a same-origin request and a val
   assert.equal((await http("/api/db", { method: "PATCH", headers: { cookie, "Content-Type": "application/json", Origin: "https://evil.example" }, body: "{}" })).status, 403);
   assert.equal((await http("/api/db", { method: "PATCH", headers: { cookie, "Content-Type": "application/json", Origin: ORIGIN }, body: JSON.stringify({ upserts: [{ coll: "nope", rid: "x", data: { id: "x" } }] }) })).status, 400);
 });
+
+// ---------- pro portal (role-based access) ----------
+// Pros sign in at /login and live at /pro/<their-name>. Opening /admin as a pro sends them there; they never see an /admin address.
+test("pro area rejects anonymous visitors, and public data never carries pro sign-in names", async () => {
+  assert.equal((await http("/api/pro/jobs")).status, 401);
+  assert.equal((await http("/api/pro/jobs/anything", { method: "PATCH", headers: { "Content-Type": "application/json", Origin: ORIGIN }, body: "{}" })).status, 401);
+  const page = await http("/pro/someone");
+  assert.ok([302, 303, 307, 308].includes(page.status) && (page.headers.get("location") ?? "").includes("/login"));
+  const pub = await (await http("/api/public/data")).text();
+  assert.ok(!/loginId|passwordHash|sessionsValidFrom|scrypt:/.test(pub), "public data must not contain sign-in names, hashes or session data");
+});
+
+// Runs only where the demo pros exist (scripts/seed-demo.mjs). Uses a demo pro to prove a pro cannot reach admin data.
+test("a signed-in pro sees only their own account and is locked out of admin data and other pros jobs", async (t) => {
+  const pw = process.env.DEMO_PRO_PASSWORD ?? "demo";
+  const res = await http("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json", Origin: ORIGIN }, body: JSON.stringify({ email: "estherwairimu@gmail.com", password: pw }) });
+  if (res.status !== 200 || (await res.json()).role !== "pro") return t.skip("demo pros are not seeded here");
+  const proCookie = res.headers.get("set-cookie").split(";")[0];
+  const withPro = (init = {}) => ({ ...init, headers: { Cookie: proCookie, Origin: ORIGIN, "Content-Type": "application/json", ...(init.headers ?? {}) } });
+  const mine = await (await http("/api/pro/jobs", withPro())).json();
+  assert.ok(mine.jobs.length > 0);
+  assert.ok(!/payments|"price"|providerId|idNumber|"rating"/.test(JSON.stringify(mine)), "pro payload must not carry payments, quotes or other staff data");
+  for (const path of ["/api/db", "/api/db/stream", "/api/db/export"]) assert.equal((await http(path, withPro())).status, 401, path);
+  assert.equal((await http("/api/db", withPro({ method: "PATCH", body: JSON.stringify({ upserts: [] }) }))).status, 401);
+  assert.equal((await http("/api/db/creds", withPro({ method: "POST", body: JSON.stringify({ providerId: "x", disable: true }) }))).status, 401);
+  // Every admin address sends a pro to their own account.
+  const own = `/pro/${mine.me.slug}`;
+  for (const path of ["/admin", "/admin/team", "/admin/customers", "/admin/settings", "/admin/reports", "/admin/work-orders"]) {
+    const r = await http(path, withPro());
+    assert.ok([302, 303, 307, 308].includes(r.status) && (r.headers.get("location") ?? "").endsWith(own), `${path} sends a pro to ${own}`);
+  }
+  assert.equal((await http(own, withPro())).status, 200);
+  assert.ok((await http("/pro/not-me", withPro())).headers.get("location")?.endsWith(own), "another name goes to your own account");
+  const bad = await http("/api/pro/jobs/demo-w001", withPro({ method: "PATCH", body: JSON.stringify({ action: "save", items: [] }) }));
+  assert.equal(bad.status, 404, "another pro job looks like it does not exist");
+  assert.equal((await http(`/api/pro/jobs/${mine.jobs[0].id}`, withPro({ method: "PATCH", body: JSON.stringify({ action: "setPrice", price: 1 }) }))).status, 400);
+});

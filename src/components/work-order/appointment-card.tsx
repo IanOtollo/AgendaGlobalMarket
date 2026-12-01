@@ -37,7 +37,7 @@ export function AppointmentCard({ wo, onViewProvider }: { wo: WorkOrder; onViewP
           </Select>
         </Field>
         {provider && <button onClick={() => onViewProvider(provider.id)} className="text-sm font-medium underline underline-offset-4 transition hover:opacity-70">View {provider.name.split(" ")[0]}&apos;s profile</button>}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
           <Field label="Date"><Input type="date" disabled={locked} value={wo.date ?? ""} onChange={(e) => updateWorkOrder(wo.id, { date: e.target.value || undefined })} /></Field>
           <Field label="Start time"><Input type="time" disabled={locked} value={wo.time ?? ""} onChange={(e) => updateWorkOrder(wo.id, { time: e.target.value || undefined })} /></Field>
         </div>

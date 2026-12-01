@@ -9,3 +9,5 @@ data/uploads/
 .next-test
 
 *.tsbuildinfo
+
+data/creds.json

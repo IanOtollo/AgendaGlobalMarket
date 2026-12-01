@@ -3,6 +3,7 @@ import { Children, isValidElement, useEffect, useId, useRef, useState, type Reac
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { controlBase } from "./field";
 
 type Opt = { value: string; label: string; disabled: boolean };
 
@@ -103,11 +104,10 @@ export function Select({ value, onChange, children, disabled, className, id, ...
         ref={btn} id={id} type="button" disabled={disabled} role="combobox" aria-haspopup="listbox" aria-expanded={open}
         aria-controls={`${uid}-list`} aria-label={rest["aria-label"]} onClick={() => (open ? closeList() : openList())} onKeyDown={onKeyDown}
         className={cn(
-          "flex w-full items-center justify-between gap-2 rounded-md border border-border bg-background px-4 py-2.5 text-left text-sm outline-none transition",
-          "focus-visible:border-foreground/40 disabled:cursor-not-allowed disabled:opacity-60", open && "border-foreground/40", className,
+          controlBase, "flex items-center justify-between gap-2 text-left font-medium outline-none", open && "border-primary bg-card ring-4 ring-primary/10", className,
         )}>
         <span className={cn("truncate", !current && "text-muted-foreground")}>{current?.label || "Select"}</span>
-        <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
+        <ChevronDown className={cn("h-4 w-4 shrink-0 text-foreground transition-transform", open && "rotate-180")} />
       </button>
       {open && pos && typeof document !== "undefined" &&
         createPortal(

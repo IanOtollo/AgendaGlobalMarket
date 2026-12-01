@@ -7,6 +7,8 @@ export type Provider = {
   phone: string; email?: string; idNumber?: string; joinedOn?: string;
   employment?: "active" | "resigned" | "terminated"; leftOn?: string; leftReason?: string;
   // Public profile fields (safe to publish). Absent means "not provided" and the site hides the line.
+  sessionsValidFrom?: string; // every sign-in older than this is dead (set when the password is reset or changed, or the login is switched off)
+  loginId?: string; // the pro's sign-in name (email or phone), set by the admin. Private: the password hash is kept apart and is never in this record.
   slug?: string; photo?: string; gallery?: string[]; fromPrice?: number;
   availability?: "today" | "week" | "booked"; languages?: string[]; serviceRadiusKm?: number;
 };
@@ -32,11 +34,12 @@ export type Priority = "low" | "normal" | "urgent";
 export type JobType = "Repair" | "Installation" | "Inspection" | "Maintenance";
 export type Task = { id: string; title: string; done: boolean };
 export type Activity = { id: string; at: string; text: string };
-export type LineItem = { id: string; kind?: "service" | "part"; description: string; qty: number; unitPrice: number };
+export type LineItem = { id: string; kind?: "service" | "part"; description: string; qty: number; unitPrice: number; by?: "pro" }; // by "pro" = entered by the assigned pro from the pro portal
 export type Payment = { id: string; amount: number; method: "Cash" | "M-Pesa" | "Bank" | "Card"; at: string };
 export type WorkOrder = {
   items?: LineItem[]; payments?: Payment[];
   type?: JobType; area?: string; billable?: boolean; tasks?: Task[]; activity?: Activity[];
+  proNotes?: string; proSubmittedAt?: string; reviewedAt?: string; // set from the pro portal / by the admin's review
   signedBy?: string; signedAt?: string; // customer sign-off on the service report
   id: string; no: string; customerId: string; requestId?: string; category: string; title: string;
   description: string; providerId: string | null; status: WOStatus; priority: Priority;

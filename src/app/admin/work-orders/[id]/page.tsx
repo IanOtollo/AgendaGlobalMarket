@@ -116,6 +116,17 @@ export default function WorkOrderPage() {
         </div>
       </header>
 
+      {wo.status === "completed" && wo.proSubmittedAt && (
+        <div className={cn("mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4 text-sm", wo.reviewedAt ? "border-border bg-card text-muted-foreground" : "border-warning/40 bg-warning/10")}>
+          <p className="min-w-0 flex-1">
+            {wo.reviewedAt
+              ? `Charges approved on ${fmtDate(wo.reviewedAt.slice(0, 10))}.`
+              : `${provider?.name ?? "The pro"} completed this job and entered their charges. Check the services and parts below, correct anything that is wrong, then approve.`}
+          </p>
+          {!wo.reviewedAt && <Button onClick={() => { patch({ reviewedAt: new Date().toISOString(), activity: log("Charges reviewed and approved") }); toast("success", `${wo.no}: charges approved`); }}>Approve charges</Button>}
+        </div>
+      )}
+
       <div className="mt-6 grid gap-6 lg:grid-cols-3 [&>*]:min-w-0">
         <div className="space-y-6 lg:col-span-2">
           <Card title="Job details">
@@ -215,6 +226,16 @@ export default function WorkOrderPage() {
               ) : (
                 <p className="text-sm text-muted-foreground">Awaiting the customer&apos;s rating.</p>
               )}
+            </Card>
+          )}
+
+          {wo.status === "completed" && wo.providerId && (
+            <Card title="Manage" subtitle="The pro cannot change a completed job. Reopen it if their charges need correcting.">
+              <Button variant="secondary" className="w-full" onClick={async () => {
+                if (!(await confirm({ title: `Reopen ${wo.no}?`, body: "The job goes back to In progress so the pro can correct their charges, and the review is cleared. They complete it again when done.", confirmLabel: "Reopen job" }))) return;
+                patch({ status: "in_progress", proSubmittedAt: undefined, reviewedAt: undefined, activity: log("Reopened by the office") });
+                toast("success", `${wo.no} reopened`);
+              }}>Reopen job</Button>
             </Card>
           )}
 

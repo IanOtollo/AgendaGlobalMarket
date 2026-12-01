@@ -115,7 +115,7 @@ export default function NewWorkOrderPage() {
         <aside className="space-y-6">
           <Card title="Appointment" subtitle="Optional. You can schedule later from the work order.">
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
                 <Field label="Date"><Input type="date" value={f.date} onChange={set("date")} /></Field>
                 <Field label="Start time"><Input type="time" value={f.time} onChange={set("time")} /></Field>
               </div>

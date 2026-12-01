@@ -35,7 +35,8 @@ export default function Dashboard() {
 
   const cust = (id: string) => customers.find((c) => c.id === id)?.name ?? "—";
   const open = workOrders.filter((w) => w.status !== "cancelled");
-  const needs = open.filter((w) => w.status === "new" || (w.priority === "urgent" && w.status !== "completed"));
+  const toReview = (w: WorkOrder) => w.status === "completed" && !!w.proSubmittedAt && !w.reviewedAt; // a pro finished it; charges not yet approved
+  const needs = open.filter((w) => w.status === "new" || (w.priority === "urgent" && w.status !== "completed") || toReview(w));
   const todays = open.filter((w) => w.date === today()).sort((a, b) => (a.time ?? "").localeCompare(b.time ?? ""));
   const count = (s: WorkOrder["status"]) => workOrders.filter((w) => w.status === s).length;
   const outstanding = open.reduce((s, w) => s + Math.max(0, balanceOf(w)), 0);
@@ -69,7 +70,7 @@ export default function Dashboard() {
         <section className={card}>
           <header className="border-b border-border px-5 py-4">
             <h2 className="font-semibold">Needs attention</h2>
-            <p className="text-sm text-muted-foreground">Jobs without a provider, and urgent jobs.</p>
+            <p className="text-sm text-muted-foreground">Jobs without a provider, urgent jobs, and charges from pros to review.</p>
           </header>
           <ul className="divide-y divide-border">
             {needs.slice(0, LIST_PREVIEW).map((w) => (
@@ -81,6 +82,7 @@ export default function Dashboard() {
                   </span>
                   {w.priority === "urgent" && <span className="rounded-md bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">Urgent</span>}
                   {!w.providerId && <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">Unassigned</span>}
+                  {toReview(w) && <span className="rounded-md bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning">Review charges</span>}
                 </button>
               </li>
             ))}

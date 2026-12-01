@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, Download, Printer, Search, X } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
+import { controlBase } from "@/components/ui/field";
 import { Pagination, usePaged } from "@/components/ui/pagination";
 import { PageHeader } from "@/components/layout/admin-shell";
 import { balanceOf, invoiceNo, paidOf, payStatus, totalOf } from "@/lib/billing";
@@ -24,7 +25,7 @@ const pct = (n: number | null) => (n === null ? "—" : `${Math.round(n * 100)}%
 const card = "rounded-lg border border-border bg-card";
 const th = "whitespace-nowrap px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground";
 const td = "px-4 py-3 text-sm";
-const input = "w-full rounded-md border border-border bg-background px-3 py-2.5 text-sm outline-none transition focus:border-foreground/40";
+const input = controlBase;
 
 function download(name: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
@@ -95,30 +96,30 @@ export default function Reports() {
           {filtered && <button onClick={clear} className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"><X className="h-4 w-4" /> Clear filters</button>}
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 [&>*]:min-w-0">
-          <label className="text-sm"><span className="mb-1 block text-xs font-medium text-muted-foreground">From</span><input type="date" className={input} value={f.from} max={f.to || undefined} onChange={(e) => set({ from: e.target.value })} /></label>
-          <label className="text-sm"><span className="mb-1 block text-xs font-medium text-muted-foreground">To</span><input type="date" className={input} value={f.to} min={f.from || undefined} onChange={(e) => set({ to: e.target.value })} /></label>
-          <div className="text-sm"><span className="mb-1 block text-xs font-medium text-muted-foreground">Worker</span>
+          <label className="text-sm"><span className="mb-1.5 block text-xs font-semibold text-foreground">From</span><input type="date" className={input} value={f.from} max={f.to || undefined} onChange={(e) => set({ from: e.target.value })} /></label>
+          <label className="text-sm"><span className="mb-1.5 block text-xs font-semibold text-foreground">To</span><input type="date" className={input} value={f.to} min={f.from || undefined} onChange={(e) => set({ to: e.target.value })} /></label>
+          <div className="text-sm"><span className="mb-1.5 block text-xs font-semibold text-foreground">Worker</span>
             <Select value={f.providerId} onChange={(e) => set({ providerId: e.target.value })} aria-label="Worker">
               <option value="">All workers</option><option value="none">Unassigned</option>
               {providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </Select></div>
-          <div className="text-sm"><span className="mb-1 block text-xs font-medium text-muted-foreground">Trade</span>
+          <div className="text-sm"><span className="mb-1.5 block text-xs font-semibold text-foreground">Trade</span>
             <Select value={f.category} onChange={(e) => set({ category: e.target.value })} aria-label="Trade">
               <option value="">All trades</option>{trades.map((t) => <option key={t} value={t}>{t}</option>)}
             </Select></div>
-          <div className="text-sm"><span className="mb-1 block text-xs font-medium text-muted-foreground">Area</span>
+          <div className="text-sm"><span className="mb-1.5 block text-xs font-semibold text-foreground">Area</span>
             <Select value={f.area} onChange={(e) => set({ area: e.target.value })} aria-label="Area">
               <option value="">All areas</option>{areas.map((a) => <option key={a} value={a}>{a}</option>)}
             </Select></div>
-          <div className="text-sm"><span className="mb-1 block text-xs font-medium text-muted-foreground">Job status</span>
+          <div className="text-sm"><span className="mb-1.5 block text-xs font-semibold text-foreground">Job status</span>
             <Select value={f.status} onChange={(e) => set({ status: e.target.value })} aria-label="Job status">
               <option value="">All statuses</option>{Object.entries(STATUS_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </Select></div>
-          <div className="text-sm"><span className="mb-1 block text-xs font-medium text-muted-foreground">Payment</span>
+          <div className="text-sm"><span className="mb-1.5 block text-xs font-semibold text-foreground">Payment</span>
             <Select value={f.pay} onChange={(e) => set({ pay: e.target.value })} aria-label="Payment status">
               <option value="">Any payment status</option><option value="unpaid">Unpaid</option><option value="part">Part paid</option><option value="paid">Paid</option>
             </Select></div>
-          <label className="relative text-sm"><span className="mb-1 block text-xs font-medium text-muted-foreground">Search</span>
+          <label className="relative text-sm"><span className="mb-1.5 block text-xs font-semibold text-foreground">Search</span>
             <Search className="pointer-events-none absolute left-3 top-[2.1rem] h-4 w-4 text-muted-foreground" aria-hidden />
             <input className={cn(input, "pl-9")} placeholder="Customer, job or invoice" value={f.q} onChange={(e) => set({ q: e.target.value })} /></label>
         </div>

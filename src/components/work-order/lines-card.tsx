@@ -36,6 +36,7 @@ export function LinesCard({ wo }: { wo: WorkOrder }) {
               <Input value={i.description} onChange={(e) => edit(i.id, { description: e.target.value })} placeholder="Description" className="py-2" />
               <button onClick={() => setItems(items.filter((x) => x.id !== i.id))} aria-label="Remove line" className="shrink-0 rounded-md p-2 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
             </div>
+            {i.by === "pro" && <span className="block text-[11px] font-medium text-muted-foreground">Entered by the pro</span>}
             <div className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-3">
               <Input type="number" min={1} value={i.qty} onChange={(e) => edit(i.id, { qty: Math.max(1, Number(e.target.value) || 1) })} aria-label="Quantity" className="py-2" />
               <Input type="number" min={0} value={i.unitPrice} onChange={(e) => edit(i.id, { unitPrice: Number(e.target.value) || 0 })} aria-label="Unit price" className="py-2" />
@@ -62,6 +63,7 @@ export function LinesCard({ wo }: { wo: WorkOrder }) {
                   <Select value={i.kind ?? "service"} onChange={(e) => edit(i.id, { kind: e.target.value as LineItem["kind"] })} className="w-28 py-1.5">
                     <option value="service">Service</option><option value="part">Part</option>
                   </Select>
+                  {i.by === "pro" && <span className="mt-1 block text-[11px] font-medium text-muted-foreground">Entered by the pro</span>}
                 </td>
                 <td className="py-2.5 pr-3"><Input value={i.description} onChange={(e) => edit(i.id, { description: e.target.value })} placeholder="Description" className="py-1.5" /></td>
                 <td className="py-2.5 pr-3"><Input type="number" min={1} value={i.qty} onChange={(e) => edit(i.id, { qty: Math.max(1, Number(e.target.value) || 1) })} className="w-20 py-1.5" /></td>

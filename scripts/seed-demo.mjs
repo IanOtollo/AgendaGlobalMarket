@@ -8,6 +8,7 @@
 //
 // All demo ids start with "demo-". Phone numbers are fake (0700 000 xxx) and never shown publicly.
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { randomBytes, scryptSync } from "node:crypto";
 import { ConvexHttpClient } from "convex/browser";
 import { anyApi } from "convex/server";
 
@@ -15,6 +16,11 @@ const env = Object.fromEntries(
   (existsSync(".env.local") ? readFileSync(".env.local", "utf8").split(/\r?\n/) : []).filter((l) => l.includes("=") && !l.startsWith("#")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).trim()]),
 );
 const retire = process.argv.includes("--retire");
+// Every demo pro can sign in with their name-based address and this shared password (override with DEMO_PRO_PASSWORD).
+const DEMO_PRO_PASSWORD = process.env.DEMO_PRO_PASSWORD ?? "demo";
+// Sign-in name: first and last name run together, lower case, plus @gmail.com (Esther Wairimu -> estherwairimu@gmail.com).
+const login = (name) => name.toLowerCase().replace(/[^a-z]/g, "");
+const hashPw = (pw) => { const salt = randomBytes(16); return `scrypt:${salt.toString("hex")}:${scryptSync(pw, salt, 64).toString("hex")}`; };
 const areas = JSON.parse(readFileSync("data/areas.json", "utf8"));
 const areaBy = Object.fromEntries(areas.map((a) => [a.name, a]));
 
@@ -155,13 +161,13 @@ PROS.forEach(([name, category, years, area, qualifications, fromPrice, availabil
   const prov = {
     id, name, category, qualifications, years, area, lat: areaBy[area].lat, lng: areaBy[area].lng,
     bio: `${years >= 10 ? "Senior" : years >= 4 ? "Experienced" : "Up-and-coming"} ${category.toLowerCase()} professional in ${area}. ${BIOS[category]}`,
-    active: name !== SWITCHED_OFF, phone: `0700 000 ${String(200 + i).padStart(3, "0")}`, email: `${slugify(name)}@demo.example`,
+    active: name !== SWITCHED_OFF, phone: `0700 000 ${String(200 + i).padStart(3, "0")}`, email: `${login(name)}@gmail.com`, loginId: `${login(name)}@gmail.com`,
     idNumber: String(30000000 + Math.floor(rnd() * 9000000)), joinedOn: joined.toISOString().slice(0, 10),
     employment: name === RESIGNED ? "resigned" : "active", slug: slugify(name), fromPrice, availability, languages,
     serviceRadiusKm: pick([5, 8, 10, 15, 20]),
     ...(name === RESIGNED ? { leftOn: monthsAgo(1, 5).toISOString().slice(0, 10), leftReason: "Relocated to another county (demo)" } : {}),
   };
-  if (retire) Object.assign(prov, { active: false, employment: "terminated", leftOn: new Date().toISOString().slice(0, 10), leftReason: "Demo profile retired" });
+  if (retire) Object.assign(prov, { loginId: undefined, active: false, employment: "terminated", leftOn: new Date().toISOString().slice(0, 10), leftReason: "Demo profile retired" });
   providers.push(prov);
   const n = profile === "new" ? 0 : profile === "top" ? 9 + Math.floor(rnd() * 6) : profile === "good" ? 6 + Math.floor(rnd() * 5) : 3 + Math.floor(rnd() * 4);
   for (let k = 0; k < n; k++) {
@@ -256,6 +262,8 @@ if (env.CONVEX_URL && env.APP_SECRET) {
   for (let i = 0; i < upserts.length; i += 60)
     await client.mutation(anyApi.db.applyChanges, { secret: env.APP_SECRET, by: "demo-seed", upserts: upserts.slice(i, i + 60) });
   console.log(`Convex (${env.CONVEX_URL}): wrote ${upserts.length} records.`);
+  for (const p of providers) await client.mutation(anyApi.db.setCredential, { secret: env.APP_SECRET, key: p.id, value: retire ? "" : hashPw(DEMO_PRO_PASSWORD) });
+  console.log(retire ? "Switched off every demo login." : `Set up ${providers.length} pro logins.`);
 } else {
   const file = "data/db.json";
   const db = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
@@ -263,6 +271,9 @@ if (env.CONVEX_URL && env.APP_SECRET) {
   db.settings ??= { businessName: "One Agenda Global Market", adminPhone: "" };
   for (const u of upserts) { const l = db[u.coll], at = l.findIndex((x) => x.id === u.rid); if (at >= 0) l[at] = u.data; else l.push(u.data); }
   mkdirSync("data", { recursive: true }); writeFileSync(file, JSON.stringify(db));
+  const cf = "data/creds.json", creds = existsSync(cf) ? JSON.parse(readFileSync(cf, "utf8")) : {};
+  for (const p of providers) creds[p.id] = retire ? "" : hashPw(DEMO_PRO_PASSWORD);
+  writeFileSync(cf, JSON.stringify(creds));
   console.log(`data/db.json: wrote ${upserts.length} records.`);
 }
 console.log(retire ? `Retired ${providers.length} demo pros.` : `${providers.length} pros, ${CUSTOMERS.length} customers, ${workOrders.length + live.length} jobs (${live.length} open or recent), ${ratings.length} ratings.`);

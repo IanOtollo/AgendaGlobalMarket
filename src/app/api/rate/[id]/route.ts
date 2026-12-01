@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { addRatingToJob, getDb } from "@/server/db";
 import { allow, clientIp, sameOrigin } from "@/server/ratelimit";
+import { hit } from "@/server/guard";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -20,7 +21,7 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
 
 export async function POST(req: Request, { params }: { params: { id: string } }) {
   if (!sameOrigin(req)) return NextResponse.json({ error: "Forbidden" }, { status: 403, headers });
-  if (!allow(`rate-post:${clientIp(req)}`, 10, 10 * 60_000)) return NextResponse.json({ error: "Too many requests" }, { status: 429, headers });
+  if (!allow(`rate-post:${clientIp(req)}`, 10, 10 * 60_000) || !(await hit("rate-post", clientIp(req), 10, 60 * 60_000))) return NextResponse.json({ error: "Too many requests" }, { status: 429, headers });
 
   let body: { stars?: unknown; comment?: unknown };
   try { body = await req.json(); } catch { return NextResponse.json({ error: "Invalid request" }, { status: 400, headers }); }

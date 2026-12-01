@@ -1,4 +1,11 @@
+// Never framed (clickjacking), no plugins, forms and <base> locked to this site, HTTPS only for a year, and the sign-in pages and
+// both private APIs are never cached by the browser or a proxy. (A full script-src policy needs per-request nonces; that is the
+// one thing still open on this list.)
 const security = [
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" },
+  { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "geolocation=(self), camera=(), microphone=()" },
@@ -7,6 +14,9 @@ const security = [
 /** @type {import('next').NextConfig} */
 export default {
   reactStrictMode: true,
+  // The site only shows plain images (worker photos, logos), so the built-in image optimizer endpoint (/_next/image) is switched off.
+  // Several known Next.js 14 vulnerabilities (including remote code execution and cache poisoning) live in that endpoint.
+  images: { unoptimized: true },
   poweredByHeader: false,
   // Native/WASM image renderer used for share cards: keep it out of the bundle.
   // NEXT_DIST_DIR lets a production build run without touching the dev server's .next folder.
@@ -27,7 +37,10 @@ export default {
     return [
       { source: "/:path*", headers: security },
       // The admin area must never be framed or cached.
-      { source: "/admin/:path*", headers: [{ key: "X-Frame-Options", value: "DENY" }, { key: "Cache-Control", value: "no-store" }] },
+      { source: "/admin/:path*", headers: [{ key: "Cache-Control", value: "no-store, max-age=0" }] },
+      { source: "/login", headers: [{ key: "Cache-Control", value: "no-store, max-age=0" }] },
+      { source: "/api/auth/:path*", headers: [{ key: "Cache-Control", value: "no-store, max-age=0" }] },
+      { source: "/api/pro/:path*", headers: [{ key: "Cache-Control", value: "no-store, max-age=0" }] },
     ];
   },
 };

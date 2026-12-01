@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Stars } from "@/components/ui/stars";
 import { WorkerForm } from "@/components/admin/worker-form";
+import { PortalLogin } from "@/components/admin/portal-login";
 import { useConfirm } from "@/components/ui/confirm";
 import { useToast } from "@/components/ui/toast";
 
@@ -142,6 +143,8 @@ export function WorkerDrawer({ id, onClose }: { id: string | null; onClose: () =
                       <input type="checkbox" checked={p.active} onChange={(e) => updateProvider(p.id, { active: e.target.checked })} className="h-5 w-5" />
                     </label>
                   )}
+
+                  {working && <PortalLogin key={`${p.id}:${p.loginId ?? ""}`} p={p} />}
 
                   {mode === "exit" && (
                     <section className="space-y-4 rounded-lg border border-destructive/30 p-4">

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { addContactRequest } from "@/server/db";
 import { allow, clientIp, sameOrigin } from "@/server/ratelimit";
+import { hit } from "@/server/guard";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -16,14 +17,22 @@ const text = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\
 // Public. The only thing it can do is add one new request for the office to follow up. It returns nothing but "ok".
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return fail("Forbidden", 403);
-  if (!allow(`contact:${clientIp(req)}`, 5, 10 * 60_000) || !allow("contact:all", 120, 60 * 60_000)) return fail("Too many requests. Please try again in a few minutes.", 429);
+  const ip = clientIp(req);
+  // Per address (5 per 10 minutes, and 20 per day) and for the whole site (120 per hour), counted in the database so all server instances share the counts.
+  if (!allow(`contact:${ip}`, 5, 10 * 60_000) || !(await hit("contact-ip", ip, 5, 10 * 60_000)) || !(await hit("contact-day", ip, 20, 24 * 60 * 60_000)) || !(await hit("contact-all", "site", 120, 60 * 60_000)))
+    return fail("Too many requests. Please try again in a few minutes.", 429);
 
+  const raw = await req.text();
+  if (raw.length > 6_000) return fail("Invalid request", 400);
   let b: Record<string, unknown>;
-  try { b = (await req.json()) as Record<string, unknown>; } catch { return fail("Invalid request", 400); }
+  try { b = JSON.parse(raw) as Record<string, unknown>; } catch { return fail("Invalid request", 400); }
   if (typeof b !== "object" || b === null) return fail("Invalid request", 400);
 
   // Hidden field that people never see: if something filled it in, it is a bot. Pretend it worked.
   if (line(b.company, 50)) return NextResponse.json({ ok: true }, { headers });
+  // Time trap: a person needs a few seconds to fill the form in; a script posts instantly. (Pretend it worked, so a bot learns nothing.)
+  const opened = typeof b.openedAt === "number" ? b.openedAt : 0;
+  if (!(opened > 0) || Date.now() - opened < 3000 || Date.now() - opened > 6 * 3600_000) return NextResponse.json({ ok: true }, { headers });
 
   const name = line(b.name, 80);
   // One box for either: an "@" makes it an email, anything else must be a phone number.

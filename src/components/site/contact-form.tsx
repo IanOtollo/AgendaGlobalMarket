@@ -15,6 +15,7 @@ const EMPTY = { name: "", contact: "", message: "", company: "" };
  */
 export function ContactForm({ phone: officePhone }: { phone: string }) {
   const [f, setF] = useState(EMPTY);
+  const [openedAt] = useState(() => Date.now()); // when the form was shown: the server rejects instant posts (bots)
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => { setF((x) => ({ ...x, [k]: e.target.value })); setError(""); };
@@ -35,7 +36,7 @@ export function ContactForm({ phone: officePhone }: { phone: string }) {
     if (problem) { setError(problem); return; }
     setState("sending"); setError("");
     try {
-      const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(f) });
+      const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, openedAt }) });
       if (!res.ok) {
         const j = (await res.json().catch(() => ({}))) as { error?: string };
         setError(j.error ?? "Something went wrong. Please try again."); setState("idle"); return;

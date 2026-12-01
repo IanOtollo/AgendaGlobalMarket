@@ -22,6 +22,8 @@ export default function Login() {
       const res = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
       if (res.ok) {
         // Only ever return to an admin path on this site.
+        const data = await res.json().catch(() => ({}));
+        if (data.role === "pro") { window.location.assign("/pro"); return; } // /pro then sends them to /pro/<their-name>
         const next = new URLSearchParams(window.location.search).get("next") ?? "";
         window.location.assign(next.startsWith("/admin") && !next.startsWith("//") ? next : "/admin");
         return;
@@ -58,10 +60,10 @@ export default function Login() {
             <ArrowLeft className="h-4 w-4" /> Back to site
           </Link>
           <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Enter your credentials to access the operations portal.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Admin and field professionals sign in here.</p>
 
           <form onSubmit={submit} className="mt-8 space-y-4">
-            <Field label="Email"><Input type="text" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" /></Field>
+            <Field label="Email or phone"><Input type="text" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" /></Field>
             <Field label="Password"><Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" /></Field>
             {error && <p role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
             <Button type="submit" className="w-full" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</Button>
