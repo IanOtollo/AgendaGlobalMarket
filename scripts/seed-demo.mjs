@@ -73,6 +73,47 @@ const PROS = [
   ["Rose Mutheu", "Plumbing", 5, "Kasarani", ["Certified Plumber, Grade II"], 1000, "week", L4, "good"],
   ["Gideon Barasa", "Plumbing", 2, "Kawangware", ["Plumbing Trade Test Grade III"], 700, "booked", L1, "mixed"],
 ];
+// Pros 36 to 100, generated with their own seeded generator so the first 35 never change.
+// Uneven on purpose: busy trades get many pros, niche ones few. Totals: Plumbing 18, Electrical 15, Masonry 12, Painting 11,
+// Laundry 10, Solar 10, Carpentry 9, Landscaping 8, Pest control 7.
+{
+  let s2 = 777;
+  const r2 = () => ((s2 = (s2 * 1664525 + 1013904223) % 4294967296) / 4294967296);
+  const p2 = (a) => a[Math.floor(r2() * a.length)];
+  const MEN = ["Alex", "Benson", "Caleb", "Charles", "Duncan", "Edwin", "Emmanuel", "Francis", "Geoffrey", "Harrison", "Henry", "Hillary", "Jacob", "John", "Julius", "Kennedy", "Lawrence", "Martin", "Maurice", "Nicholas", "Oscar", "Paul", "Philip", "Reuben", "Robert", "Silas", "Simon", "Timothy", "Titus", "Vincent", "Walter", "Zachary", "Anthony", "Boniface", "Cosmas", "Dominic", "Elijah", "Festus", "Gabriel", "Humphrey"];
+  const WOMEN = ["Agnes", "Beatrice", "Caroline", "Dorcas", "Elizabeth", "Faith", "Gladys", "Hellen", "Irene", "Jane", "Joyce", "Karen", "Lydia", "Margaret", "Nancy", "Purity", "Rebecca", "Sarah", "Susan", "Winnie", "Eunice", "Mercy", "Pauline", "Judith", "Veronica", "Lilian"];
+  const SUR = ["Kamau", "Otieno", "Mwangi", "Njuguna", "Omondi", "Kiprop", "Wafula", "Mutiso", "Karanja", "Owuor", "Cheruiyot", "Nyaga", "Gitau", "Onyango", "Kilonzo", "Waweru", "Odera", "Langat", "Muriithi", "Juma", "Ndirangu", "Okello", "Kimutai", "Macharia", "Nzioka", "Barasa", "Mugambi", "Wekesa", "Kiplagat", "Ogola", "Mbugua", "Kamunya", "Amollo", "Gathogo", "Mwai", "Opiyo", "Kabiru", "Sang", "Nduta", "Wangari"];
+  const POOL = {
+    Plumbing: ["Certified Plumber, Grade I", "Certified Plumber, Grade II", "Plumbing Trade Test Grade III", "NITA Certified", "Gas Safety Certificate", "Water Treatment Course", "Borehole & Pump Installation"],
+    Electrical: ["EPRA Class A Licence", "EPRA Class B Licence", "EPRA Class C Licence", "Electrical Trade Test Grade II", "Wiring Inspection Certificate", "Solar PV Installer", "Electrical Engineer Diploma"],
+    Carpentry: ["Master Carpenter", "Carpentry & Joinery Grade I", "Carpentry Trade Test Grade II", "Furniture Design Certificate", "CNC Router Operation", "Roofing Timber Certificate"],
+    Masonry: ["Foreman Mason, Grade I", "Masonry Trade Test Grade I", "Masonry Trade Test Grade II", "Site Safety Certificate", "Tiling Specialist", "Stone Cutting Certificate", "Plastering Certificate"],
+    Painting: ["Professional Painter Grade I", "Painting & Decorating Grade II", "Spray Painting Certificate", "Dulux Accredited Applicator", "Painting Trade Test Grade III", "Wall Finishes Course"],
+    "Landscaping & Gardening": ["Horticulture Diploma", "Certificate in Horticulture", "Landscape Design Certificate", "Irrigation Installer", "Gardening Short Course", "Turf Management Course"],
+    "Fumigation & Pest Control": ["Pest Control Operator Licence (PCPB)", "PCPB Registered Technician", "Fumigation Safety Certificate", "Bedbug Treatment Course", "Rodent Control Certificate"],
+    "Laundry & Upholstery": ["Upholstery Cleaning Certificate", "Commercial Laundry Operations", "Carpet & Curtain Cleaning Course", "Deep Sanitation Certificate", "Stain Removal Course"],
+    "Solar Water & Energy": ["Solar PV Installer (EPRA)", "Solar Water Heating Certificate", "EPRA Class C Licence", "Electrical Diploma", "Solar Installation Short Course", "Battery Systems Course"],
+  };
+  const BASE = { Plumbing: 1000, Electrical: 1200, Carpentry: 1500, Masonry: 1600, Painting: 1200, "Landscaping & Gardening": 1200, "Fumigation & Pest Control": 1600, "Laundry & Upholstery": 1000, "Solar Water & Energy": 2200 };
+  // [trade, how many to add, share of them who are women]
+  const PLAN = [["Plumbing", 11, 0.2], ["Electrical", 11, 0.2], ["Carpentry", 6, 0.15], ["Masonry", 8, 0.15], ["Painting", 8, 0.4], ["Landscaping & Gardening", 5, 0.6], ["Fumigation & Pest Control", 4, 0.5], ["Laundry & Upholstery", 6, 0.8], ["Solar Water & Energy", 6, 0.3]];
+  const used = new Set(PROS.map((p) => p[0]));
+  const langs = [L1, L1, L2, L3, L4, ["English", "Swahili", "Luhya"], ["English", "Swahili", "Kalenjin"]];
+  const order = [];
+  PLAN.forEach(([trade, n, womenShare]) => { for (let k = 0; k < n; k++) order.push([trade, k < Math.round(n * womenShare)]); });
+  // shuffle so trades are not listed in blocks
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(r2() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  for (const [trade, woman] of order) {
+    let name; do { name = `${p2(woman ? WOMEN : MEN)} ${p2(SUR)}`; } while (used.has(name)); used.add(name);
+    const years = Math.max(1, Math.min(22, Math.round(1 + r2() * r2() * 21 + r2() * 4)));
+    const nq = years < 3 ? Math.floor(r2() * 2) : years < 8 ? 1 + Math.floor(r2() * 2) : 2 + Math.floor(r2() * 2);
+    const quals = [...POOL[trade]].sort(() => r2() - 0.5).slice(0, nq);
+    const u = r2();
+    const profile = years <= 2 && u < 0.4 ? "new" : u < 0.2 ? "top" : u < 0.62 ? "good" : u < 0.9 ? "mixed" : "weak";
+    const price = Math.round((BASE[trade] * (0.7 + years / 14 + r2() * 0.3)) / 100) * 100;
+    PROS.push([name, trade, years, p2(areas).name, quals, price, p2(["today", "today", "week", "week", "booked"]), p2(langs), profile]);
+  }
+}
 // Two of the demo pros show the other states: one switched off (hidden from the site), one who has resigned.
 const SWITCHED_OFF = "Allan Kibet", RESIGNED = "Mary Naliaka";
 
