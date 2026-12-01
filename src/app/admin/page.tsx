@@ -1,7 +1,8 @@
 "use client";
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, ChevronUp, Plus } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/layout/admin-shell";
@@ -14,13 +15,22 @@ import { cn, money, today } from "@/lib/utils";
 import type { WorkOrder } from "@/lib/types";
 
 const TEAM_PREVIEW = 6;
+const LIST_PREVIEW = 5;
+
+/** Footer of a capped dashboard list: sends the admin to the page that lists everything. */
+function ViewAll({ href, label }: { href: string; label: string }) {
+  return (
+    <Link href={href} className="flex w-full items-center justify-center gap-1.5 border-t border-border px-5 py-3 text-sm font-medium text-muted-foreground transition hover:bg-muted/60 hover:text-foreground">
+      {label} <ArrowRight className="h-4 w-4" aria-hidden />
+    </Link>
+  );
+}
 
 export default function Dashboard() {
   const { workOrders, customers, providers } = useStore();
   const router = useRouter();
   const [opening, startOpening] = useTransition();
   const [workerId, setWorkerId] = useState<string | null>(null);
-  const [allTeam, setAllTeam] = useState(false);
   const openOrder = (id: string) => router.push(`/admin/work-orders/${id}`);
 
   const cust = (id: string) => customers.find((c) => c.id === id)?.name ?? "—";
@@ -62,7 +72,7 @@ export default function Dashboard() {
             <p className="text-sm text-muted-foreground">Jobs without a provider, and urgent jobs.</p>
           </header>
           <ul className="divide-y divide-border">
-            {needs.map((w) => (
+            {needs.slice(0, LIST_PREVIEW).map((w) => (
               <li key={w.id}>
                 <button onClick={() => openOrder(w.id)} className={cn(row, "flex-wrap sm:flex-nowrap")}>
                   <span className="min-w-0 flex-1 basis-full sm:basis-0">
@@ -76,6 +86,7 @@ export default function Dashboard() {
             ))}
             {!needs.length && <li className="px-5 py-10 text-center text-sm text-muted-foreground">Nothing needs attention.</li>}
           </ul>
+          {needs.length > LIST_PREVIEW && <ViewAll href="/admin/work-orders" label={`View all ${needs.length} in Work Orders`} />}
         </section>
 
         <section className={card}>
@@ -84,7 +95,7 @@ export default function Dashboard() {
             <p className="text-sm text-muted-foreground">In order of start time.</p>
           </header>
           <ul className="divide-y divide-border">
-            {todays.map((w) => (
+            {todays.slice(0, LIST_PREVIEW).map((w) => (
               <li key={w.id}>
                 <button onClick={() => openOrder(w.id)} className={row}>
                   <span className="w-28 shrink-0 text-sm font-medium tabular-nums">{slot(w) || "Time not set"}</span>
@@ -98,6 +109,7 @@ export default function Dashboard() {
             ))}
             {!todays.length && <li className="px-5 py-10 text-center text-sm text-muted-foreground">No jobs scheduled for today.</li>}
           </ul>
+          {todays.length > LIST_PREVIEW && <ViewAll href="/admin/schedule" label={`View all ${todays.length} in Schedule`} />}
         </section>
       </div>
 
@@ -106,8 +118,8 @@ export default function Dashboard() {
           <h2 className="font-semibold">Team right now</h2>
           <p className="text-sm text-muted-foreground">Check who is free before you promise a time. Select a person to open their profile.</p>
         </header>
-        <ul className={cn("divide-y divide-border", allTeam && "max-h-96 overflow-y-auto")}>
-          {team.slice(0, allTeam ? undefined : TEAM_PREVIEW).map((p) => {
+        <ul className="divide-y divide-border">
+          {team.slice(0, TEAM_PREVIEW).map((p) => {
             const s = availability(p.id, workOrders);
             return (
               <li key={p.id}>
@@ -124,11 +136,7 @@ export default function Dashboard() {
           })}
           {!team.length && <li className="px-5 py-10 text-center text-sm text-muted-foreground">No team members yet.</li>}
         </ul>
-        {team.length > TEAM_PREVIEW && (
-          <button onClick={() => setAllTeam((v) => !v)} className="flex w-full items-center justify-center gap-1.5 border-t border-border px-5 py-3 text-sm font-medium text-muted-foreground transition hover:bg-muted/60 hover:text-foreground">
-            {allTeam ? <>Show fewer <ChevronUp className="h-4 w-4" aria-hidden /></> : <>Show all {team.length} <ChevronDown className="h-4 w-4" aria-hidden /></>}
-          </button>
-        )}
+        {team.length > TEAM_PREVIEW && <ViewAll href="/admin/team" label={`View all ${team.length} in Team`} />}
       </section>
 
       <WorkerDrawer id={workerId} onClose={() => setWorkerId(null)} />
