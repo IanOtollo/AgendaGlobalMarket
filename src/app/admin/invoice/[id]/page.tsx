@@ -45,7 +45,7 @@ export default function Invoice() {
             <p className="mt-1 text-sm text-muted-foreground">{invoiceNo(wo)}</p>
             <p className="text-sm text-muted-foreground">Issued {fmtDate(wo.date ?? wo.createdAt.slice(0, 10))}</p>
             <p className="mt-2 inline-block rounded-md bg-muted px-3 py-1 text-xs font-semibold uppercase tracking-wide">
-              {status === "paid" ? "Paid" : status === "part" ? "Part paid" : "Payment due"}
+              {status === "paid" ? "Paid" : status === "part" ? "Partially paid" : "Payment due"}
             </p>
           </div>
         </header>
