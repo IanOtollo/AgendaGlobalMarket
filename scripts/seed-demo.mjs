@@ -179,11 +179,68 @@ PROS.forEach(([name, category, years, area, qualifications, fromPrice, availabil
   }
 });
 
+// Jobs in every other state, so the dashboard shows real numbers instead of 0: awaiting assignment (some urgent), scheduled
+// (today and the coming week), in progress right now, and a few completed jobs that are unpaid or part paid (outstanding
+// balance). Own generator, so the 100 pros and their ratings above never change. Dates are relative to the day you run
+// the seed, so re-run it just before a demo to keep "today" fresh.
+const live = [];
+{
+  let s3 = 4242;
+  const r3 = () => ((s3 = (s3 * 1664525 + 1013904223) % 4294967296) / 4294967296);
+  const p3 = (a) => a[Math.floor(r3() * a.length)];
+  const ymd = (d) => d.toISOString().slice(0, 10);
+  const staff = providers.filter((p) => p.employment === "active" && p.active);
+  const taken = new Set();
+  const TITLES = {
+    Plumbing: ["Leaking kitchen tap", "Blocked bathroom drain", "Water heater installation", "Burst pipe repair"],
+    Electrical: ["Faulty socket circuit", "New lighting installation", "Distribution board upgrade", "Power tripping fault"],
+    Carpentry: ["Wardrobe fitting", "Door frame repair", "Kitchen cabinet installation", "Roof timber repair"],
+    Masonry: ["Perimeter wall repair", "Floor tiling", "Plastering of two rooms", "Gate pillar construction"],
+    Painting: ["Repaint living room", "Exterior wall painting", "Office repaint", "Ceiling touch-up"],
+    "Landscaping & Gardening": ["Lawn and hedge trimming", "New flower bed planting", "Compound clean-up", "Irrigation setup"],
+    "Fumigation & Pest Control": ["Cockroach treatment", "Bedbug treatment", "Rodent control", "Termite inspection"],
+    "Laundry & Upholstery": ["Sofa set cleaning", "Carpet deep clean", "Curtain cleaning", "Mattress sanitation"],
+    "Solar Water & Energy": ["Solar water heater service", "Panel installation quote", "Inverter fault check", "Battery replacement"],
+  };
+  const trades = Object.keys(TITLES);
+  let n = 1;
+  const make = (status, opts = {}) => {
+    const category = opts.category ?? p3(trades);
+    const cust = p3(CUSTOMERS), title = p3(TITLES[category]);
+    const pro = opts.unassigned ? null : p3(staff.filter((p) => p.category === category));
+    const id = `demo-x${String(n).padStart(3, "0")}`, no = `WO-DEMO-X${String(n++).padStart(3, "0")}`;
+    const price = Math.round((1500 + r3() * 9000) / 100) * 100;
+    const wo = { id, no, customerId: cust.id, category, title, description: `${title} (demo job).`, providerId: pro?.id ?? null, status, priority: opts.urgent ? "urgent" : "normal", type: p3(["Repair", "Installation", "Inspection", "Maintenance"]), area: pro?.area ?? p3(areas).name, billable: true, price, notes: "", createdAt: new Date(Date.now() - r3() * 3 * 86400000).toISOString() };
+    if (opts.date && pro) {
+      let time = opts.time;
+      while (!time || taken.has(`${pro.id}|${opts.date}|${time}`)) time = `${String(8 + 2 * Math.floor(r3() * 5)).padStart(2, "0")}:00`;
+      taken.add(`${pro.id}|${opts.date}|${time}`);
+      Object.assign(wo, { date: opts.date, time, duration: opts.duration ?? 2 });
+    }
+    if (opts.paid) Object.assign(wo, { payments: [{ id: `${id}-pay`, amount: opts.paid, method: p3(["Cash", "M-Pesa", "Bank"]), at: wo.createdAt }] });
+    live.push(wo);
+  };
+  const day = (k) => ymd(new Date(Date.now() + k * 86400000));
+  const hr = new Date().getHours();
+  for (let i = 0; i < 14; i++) make("new", { unassigned: true, urgent: i < 4 });                 // awaiting assignment
+  for (let i = 0; i < 8; i++) make("in_progress", { date: day(0), time: `${String(Math.max(6, Math.min(20, hr - 1))).padStart(2, "0")}:00`, duration: 3 }); // on a job now
+  for (let i = 0; i < 6; i++) make("scheduled", { date: day(0), urgent: i === 0 });             // later today
+  for (let i = 0; i < 16; i++) make("scheduled", { date: day(1 + Math.floor(r3() * 7)) });      // the coming week
+  for (let i = 0; i < 5; i++) make("cancelled", { date: day(-1 - Math.floor(r3() * 5)) });
+  for (let i = 0; i < 8; i++) {                                                                  // done, but money still owed
+    const before = live.length;
+    make("completed", { date: day(-1 - Math.floor(r3() * 6)) });
+    const w = live[before];
+    if (i % 2) w.payments = [{ id: `${w.id}-pay`, amount: Math.round(w.price * 0.4 / 50) * 50, method: "M-Pesa", at: w.createdAt }];
+  }
+}
+
 const upserts = [
   ...providers.map((d) => ({ coll: "providers", rid: d.id, data: d })),
   ...(retire ? [] : [
     ...CUSTOMERS.map((d) => ({ coll: "customers", rid: d.id, data: d })),
     ...workOrders.map((d) => ({ coll: "workOrders", rid: d.id, data: d })),
+    ...live.map((d) => ({ coll: "workOrders", rid: d.id, data: d })),
     ...ratings.map((d) => ({ coll: "ratings", rid: d.id, data: d })),
   ]),
 ];
@@ -202,4 +259,4 @@ if (env.CONVEX_URL && env.APP_SECRET) {
   mkdirSync("data", { recursive: true }); writeFileSync(file, JSON.stringify(db));
   console.log(`data/db.json: wrote ${upserts.length} records.`);
 }
-console.log(retire ? `Retired ${providers.length} demo pros.` : `${providers.length} pros, ${CUSTOMERS.length} customers, ${workOrders.length} jobs, ${ratings.length} ratings.`);
+console.log(retire ? `Retired ${providers.length} demo pros.` : `${providers.length} pros, ${CUSTOMERS.length} customers, ${workOrders.length + live.length} jobs (${live.length} open or recent), ${ratings.length} ratings.`);

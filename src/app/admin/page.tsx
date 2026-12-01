@@ -1,7 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Plus } from "lucide-react";
+import { ChevronDown, ChevronUp, Plus } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/layout/admin-shell";
@@ -13,11 +13,14 @@ import { availability, isWorking } from "@/lib/team";
 import { cn, money, today } from "@/lib/utils";
 import type { WorkOrder } from "@/lib/types";
 
+const TEAM_PREVIEW = 6;
+
 export default function Dashboard() {
   const { workOrders, customers, providers } = useStore();
   const router = useRouter();
   const [opening, startOpening] = useTransition();
   const [workerId, setWorkerId] = useState<string | null>(null);
+  const [allTeam, setAllTeam] = useState(false);
   const openOrder = (id: string) => router.push(`/admin/work-orders/${id}`);
 
   const cust = (id: string) => customers.find((c) => c.id === id)?.name ?? "—";
@@ -34,6 +37,7 @@ export default function Dashboard() {
     { label: "Completed", value: count("completed") },
     { label: "Outstanding balance", value: money(outstanding) },
   ];
+  const team = providers.filter(isWorking);
   const card = "rounded-lg border border-border bg-card";
   const row = "flex w-full items-center gap-4 px-5 py-3 text-left transition hover:bg-muted/60";
 
@@ -102,8 +106,8 @@ export default function Dashboard() {
           <h2 className="font-semibold">Team right now</h2>
           <p className="text-sm text-muted-foreground">Check who is free before you promise a time. Select a person to open their profile.</p>
         </header>
-        <ul className="divide-y divide-border">
-          {providers.filter(isWorking).map((p) => {
+        <ul className={cn("divide-y divide-border", allTeam && "max-h-96 overflow-y-auto")}>
+          {team.slice(0, allTeam ? undefined : TEAM_PREVIEW).map((p) => {
             const s = availability(p.id, workOrders);
             return (
               <li key={p.id}>
@@ -118,7 +122,13 @@ export default function Dashboard() {
               </li>
             );
           })}
+          {!team.length && <li className="px-5 py-10 text-center text-sm text-muted-foreground">No team members yet.</li>}
         </ul>
+        {team.length > TEAM_PREVIEW && (
+          <button onClick={() => setAllTeam((v) => !v)} className="flex w-full items-center justify-center gap-1.5 border-t border-border px-5 py-3 text-sm font-medium text-muted-foreground transition hover:bg-muted/60 hover:text-foreground">
+            {allTeam ? <>Show fewer <ChevronUp className="h-4 w-4" aria-hidden /></> : <>Show all {team.length} <ChevronDown className="h-4 w-4" aria-hidden /></>}
+          </button>
+        )}
       </section>
 
       <WorkerDrawer id={workerId} onClose={() => setWorkerId(null)} />
