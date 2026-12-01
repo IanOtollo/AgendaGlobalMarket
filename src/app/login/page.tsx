@@ -7,12 +7,14 @@ import { BRAND } from "@/lib/config";
 import { ease } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
+import { BrandLoader } from "@/components/ui/brand-loader";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [redirecting, setRedirecting] = useState(false); // signed in: show the logo until the next page is ready
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,6 +25,7 @@ export default function Login() {
       if (res.ok) {
         // Only ever return to an admin path on this site.
         const data = await res.json().catch(() => ({}));
+        setRedirecting(true);
         if (data.role === "pro") { window.location.assign("/pro"); return; } // /pro then sends them to /pro/<their-name>
         const next = new URLSearchParams(window.location.search).get("next") ?? "";
         window.location.assign(next.startsWith("/admin") && !next.startsWith("//") ? next : "/admin");
@@ -35,6 +38,8 @@ export default function Login() {
     }
     setBusy(false);
   };
+
+  if (redirecting) return <BrandLoader label="Signing you in" />;
 
   return (
     <main className="grid h-[100dvh] overflow-hidden lg:grid-cols-2">

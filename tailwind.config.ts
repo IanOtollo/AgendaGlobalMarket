@@ -11,6 +11,7 @@ const config: Config = {
         heroDrift: { from: { transform: "scale(1)" }, to: { transform: "scale(1.06)" } },
         heroFade: { from: { opacity: "0", transform: "translateY(6px)" }, to: { opacity: "1", transform: "none" } },
         heroFill: { from: { width: "0%" }, to: { width: "100%" } },
+        loadbar: { "0%": { transform: "translateX(-110%)" }, "100%": { transform: "translateX(310%)" } },
       },
       colors: {
         background: c("background"), foreground: c("foreground"), border: c("border"), "border-strong": c("border-strong"), card: c("card"),

@@ -3,8 +3,8 @@ import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { activity } from "@/lib/activity";
-import { balanceOf, itemsOf, paidOf, totalOf } from "@/lib/billing";
-import { fmtDate, money, uid } from "@/lib/utils";
+import { balanceOf, itemsOf, paidOf, quoteVariance, totalOf } from "@/lib/billing";
+import { cn, fmtDate, money, uid } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
@@ -13,6 +13,7 @@ import type { LineItem, Payment, WorkOrder } from "@/lib/types";
 export function LinesCard({ wo }: { wo: WorkOrder }) {
   const { updateWorkOrder } = useStore();
   const items = itemsOf(wo);
+  const variance = quoteVariance(wo);
   const setItems = (next: LineItem[]) => updateWorkOrder(wo.id, { items: next });
   const edit = (id: string, p: Partial<LineItem>) => setItems(items.map((i) => (i.id === id ? { ...i, ...p } : i)));
   const add = (kind: "service" | "part") => setItems([...items, { id: uid("li"), kind, description: "", qty: 1, unitPrice: 0 }]);
@@ -80,6 +81,15 @@ export function LinesCard({ wo }: { wo: WorkOrder }) {
       </div>
       <dl className="ml-auto w-full max-w-xs space-y-1.5 border-t border-border p-5 text-sm">
         <div className="flex justify-between"><dt className="text-muted-foreground">Total</dt><dd className="font-medium tabular-nums">{money(totalOf(wo))}</dd></div>
+        {variance && (
+          <>
+            <div className="flex justify-between"><dt className="text-muted-foreground">Quoted price</dt><dd className="tabular-nums">{money(variance.quote)}</dd></div>
+            <div className={cn("-mx-2 flex justify-between rounded-md px-2 py-1.5", variance.diff > 0 ? "bg-warning/10" : "bg-muted/60")}>
+              <dt className="text-muted-foreground">{variance.diff === 0 ? "Same as the quote" : variance.diff > 0 ? "Above the quote" : "Below the quote"}</dt>
+              <dd className={cn("font-medium tabular-nums", variance.diff > 0 && "text-warning-text")}>{variance.diff === 0 ? "none" : (variance.diff > 0 ? "+" : "-") + money(Math.abs(variance.diff)) + " (" + (variance.diff > 0 ? "+" : "-") + Math.abs(variance.pct) + "%)"}</dd>
+            </div>
+          </>
+        )}
         <div className="flex justify-between"><dt className="text-muted-foreground">Paid</dt><dd className="font-medium tabular-nums">{money(paidOf(wo))}</dd></div>
         <div className="flex justify-between border-t border-border pt-1.5 font-semibold"><dt>Balance due</dt><dd className="tabular-nums">{money(balanceOf(wo))}</dd></div>
       </dl>

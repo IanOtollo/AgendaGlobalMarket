@@ -18,7 +18,7 @@ export type ProJob = {
   customer: { name: string; phone: string; address: string };
   tasks: { id: string; title: string; done: boolean }[];
   items: { id: string; kind: "service" | "part"; description: string; qty: number; unitPrice: number; mine: boolean }[];
-  total: number; proNotes: string; submitted: boolean; reviewed: boolean; locked: boolean; canStart: boolean; canEdit: boolean;
+  total: number; quote?: number; proNotes: string; submitted: boolean; reviewed: boolean; locked: boolean; canStart: boolean; canEdit: boolean;
 };
 export type ProView = { me: { name: string; category: string; slug: string }; jobs: ProJob[] };
 
@@ -41,7 +41,7 @@ function toJob(wo: WorkOrder, db: { customers: { id: string; name: string; phone
     date: wo.date, time: wo.time, duration: wo.duration, area: wo.area,
     customer: { name: c?.name ?? "", phone: c?.phone ?? "", address: c?.address ?? "" },
     tasks: (wo.tasks ?? []).map((t) => ({ id: t.id, title: t.title, done: t.done })),
-    items, total: items.reduce((s, i) => s + lineTotal(i), 0),
+    items, total: items.reduce((s, i) => s + lineTotal(i), 0), quote: typeof wo.price === "number" && wo.price > 0 ? wo.price : undefined,
     proNotes: wo.proNotes ?? "", submitted: !!wo.proSubmittedAt, reviewed: !!wo.reviewedAt, locked,
     canStart: wo.status === "scheduled", canEdit: wo.status === "in_progress",
   };

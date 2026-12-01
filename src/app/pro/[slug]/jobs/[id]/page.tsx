@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/field";
 import { proAct, useProJobs } from "@/components/pro/use-pro";
 import { StatusPill, Stepper, mapsUrl, reviewLabel, telOf } from "@/components/pro/bits";
+import { ProJobSkeleton } from "@/components/pro/skeletons";
 import type { WorkOrder } from "@/lib/types";
 
 type Line = { id: string; kind: "service" | "part"; description: string; qty: string; unitPrice: string };
@@ -44,7 +45,7 @@ export default function ProJob() {
   }, [job, key]);
 
   const back = `/pro/${data?.me.slug ?? ""}/work-orders`;
-  if (!data) return <p className="py-20 text-center text-sm text-muted-foreground">{error || "Loading…"}</p>;
+  if (!data) return error ? <p role="alert" className="py-20 text-center text-sm text-destructive">{error}</p> : <ProJobSkeleton />;
   if (!job) {
     return (
       <div className="px-4 py-24 text-center">
@@ -58,6 +59,8 @@ export default function ProJob() {
   const officeLines = job.items.filter((i) => !i.mine);
   const myTotal = lines.reduce((s, l) => s + (num(l.qty) || 0) * (num(l.unitPrice) || 0), 0);
   const officeTotal = officeLines.reduce((s, i) => s + i.qty * i.unitPrice, 0);
+  const invoiceTotal = myTotal + officeTotal;
+  const over = job.quote ? invoiceTotal - job.quote : 0; // above the office's estimate
   const edit = (lid: string, p: Partial<Line>) => setLines((ls) => ls.map((l) => (l.id === lid ? { ...l, ...p } : l)));
   const valid = () => {
     if (lines.some((l) => !l.description.trim())) return "Give every line a description.";
@@ -187,10 +190,22 @@ export default function ProJob() {
               </div>
             )}
 
-            <dl className="mt-5 space-y-1.5 rounded-xl bg-muted/60 p-4 text-sm">
+            {job.quote != null && (
+              <p className="mt-5 flex items-start justify-between gap-3 rounded-xl border border-border bg-background px-4 py-3 text-sm">
+                <span><span className="block font-semibold">Estimate from the office</span><span className="text-xs text-muted-foreground">What the customer was told. Your charges should be close to this, or explain why in your notes.</span></span>
+                <span className="shrink-0 text-base font-semibold tabular-nums">{money(job.quote)}</span>
+              </p>
+            )}
+            <dl className={cn("space-y-1.5 rounded-xl bg-muted/60 p-4 text-sm", job.quote != null ? "mt-3" : "mt-5")}>
               {officeTotal > 0 && <div className="flex justify-between"><dt className="text-muted-foreground">Added by the office</dt><dd className="tabular-nums">{money(officeTotal)}</dd></div>}
               <div className="flex justify-between"><dt className="text-muted-foreground">Your charges</dt><dd className="tabular-nums">{money(myTotal)}</dd></div>
-              <div className="flex items-baseline justify-between border-t border-border pt-2 text-base font-semibold"><dt>Invoice total</dt><dd className="text-xl tabular-nums">{money(myTotal + officeTotal)}</dd></div>
+              <div className="flex items-baseline justify-between border-t border-border pt-2 text-base font-semibold"><dt>Invoice total</dt><dd className="text-xl tabular-nums">{money(invoiceTotal)}</dd></div>
+              {job.quote != null && invoiceTotal > 0 && (
+                <div className={cn("flex justify-between rounded-lg px-3 py-2 text-xs", over > 0 ? "bg-warning/10 text-warning-text" : "bg-card text-muted-foreground")}>
+                  <dt>{over === 0 ? "Same as the estimate" : over > 0 ? "Above the estimate" : "Below the estimate"}</dt>
+                  <dd className="font-semibold tabular-nums">{over === 0 ? "none" : (over > 0 ? "+" : "-") + money(Math.abs(over))}</dd>
+                </div>
+              )}
             </dl>
           </motion.section>
         )}

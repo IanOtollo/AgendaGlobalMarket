@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { ChevronRight, FileText, MapPin, MessageCircle, Phone } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { activity } from "@/lib/activity";
-import { balanceOf, invoiceNo, payStatus, paidOf, totalOf } from "@/lib/billing";
+import { balanceOf, invoiceNo, payStatus, paidOf, quoteVariance, totalOf } from "@/lib/billing";
 import { JOB_TYPES, STATUS_LABEL } from "@/lib/config";
 import { AREA_LIST } from "@/lib/areas";
 import { DEFAULT_HOURS, findConflict } from "@/lib/schedule";
@@ -57,6 +57,8 @@ export default function WorkOrderPage() {
   const clash = wo.providerId && wo.status !== "cancelled" ? findConflict(workOrders, wo.providerId, wo.date, wo.time, hours, wo.id) : undefined;
   const ready = !!(wo.providerId && wo.date && wo.time) && !clash;
   const pay = PAY[payStatus(wo)];
+  const qv = quoteVariance(wo);
+  const quoteNote = qv ? ` Quoted ${money(qv.quote)}, charged ${money(qv.actual)}${qv.diff === 0 ? " (the same)." : qv.diff > 0 ? ` (${money(qv.diff)}, ${qv.pct}% above the quote).` : ` (${money(-qv.diff)}, ${Math.abs(qv.pct)}% below the quote).`}` : "";
   const log = (text: string) => [...(wo.activity ?? []), activity(text)];
   const patch = (p: Parameters<typeof updateWorkOrder>[1]) => updateWorkOrder(wo.id, p);
   const confirm = useConfirm();
@@ -121,7 +123,7 @@ export default function WorkOrderPage() {
           <p className="min-w-0 flex-1">
             {wo.reviewedAt
               ? `Charges approved on ${fmtDate(wo.reviewedAt.slice(0, 10))}.`
-              : `${provider?.name ?? "The pro"} completed this job and entered their charges. Check the services and parts below, correct anything that is wrong, then approve.`}
+              : `${provider?.name ?? "The pro"} completed this job and entered their charges. Check the services and parts below, correct anything that is wrong, then approve.${quoteNote}`}
           </p>
           {!wo.reviewedAt && <Button onClick={() => { patch({ reviewedAt: new Date().toISOString(), activity: log("Charges reviewed and approved") }); toast("success", `${wo.no}: charges approved`); }}>Approve charges</Button>}
         </div>

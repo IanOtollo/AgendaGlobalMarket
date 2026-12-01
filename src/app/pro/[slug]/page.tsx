@@ -5,6 +5,7 @@ import { ArrowRight, CalendarClock, CheckCircle2, ClipboardCheck, Hammer, Star, 
 import { cn, ease, money, today } from "@/lib/utils";
 import { useProJobs, useProProfile } from "@/components/pro/use-pro";
 import { JobCard } from "@/components/pro/job-card";
+import { ProDashboardSkeleton } from "@/components/pro/skeletons";
 
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; };
 const rise = (delay = 0) => ({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease, delay } });
@@ -22,7 +23,7 @@ function Tile({ icon: Icon, value, label, hot, href }: { icon: typeof Hammer; va
 export default function ProDashboard() {
   const { data, error } = useProJobs();
   const { profile } = useProProfile();
-  if (!data) return <p className="py-20 text-center text-sm text-muted-foreground">{error || "Loading your dashboard…"}</p>;
+  if (!data) return error ? <p role="alert" className="py-20 text-center text-sm text-destructive">{error}</p> : <ProDashboardSkeleton />;
 
   const base = `/pro/${data.me.slug}`;
   const t = today(), month = t.slice(0, 7);

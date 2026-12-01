@@ -8,6 +8,7 @@ import { Field, Input, Textarea } from "@/components/ui/field";
 import { Stars } from "@/components/ui/stars";
 import { ProfileGlyph } from "@/components/site/profile-glyph";
 import { useProProfile } from "@/components/pro/use-pro";
+import { ProProfileSkeleton } from "@/components/pro/skeletons";
 import { LANGUAGES } from "@/lib/languages";
 import type { ProProfile } from "@/server/pro-profile"; // type only
 
@@ -22,7 +23,7 @@ function Note({ kind, children }: { kind: "ok" | "error"; children: React.ReactN
 
 export default function ProProfilePage() {
   const { profile, setProfile, error } = useProProfile();
-  if (!profile) return <p className="py-20 text-center text-sm text-muted-foreground">{error || "Loading your profile…"}</p>;
+  if (!profile) return error ? <p role="alert" className="py-20 text-center text-sm text-destructive">{error}</p> : <ProProfileSkeleton />;
   return <Profile p={profile} onChange={setProfile} />;
 }
 

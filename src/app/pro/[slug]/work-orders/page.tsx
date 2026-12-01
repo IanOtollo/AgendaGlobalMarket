@@ -5,6 +5,7 @@ import { ClipboardList, Search } from "lucide-react";
 import { cn, ease, today } from "@/lib/utils";
 import { useProJobs } from "@/components/pro/use-pro";
 import { JobCard } from "@/components/pro/job-card";
+import { ProListSkeleton } from "@/components/pro/skeletons";
 import type { ProJob } from "@/server/pro";
 
 const FILTERS = [["active", "Active"], ["done", "Completed"], ["all", "All"]] as const;
@@ -31,7 +32,7 @@ export default function ProWorkOrders() {
   const { data, error } = useProJobs();
   const [filter, setFilter] = useState<F>("active");
   const [q, setQ] = useState("");
-  if (!data) return <p className="py-20 text-center text-sm text-muted-foreground">{error || "Loading your work orders…"}</p>;
+  if (!data) return error ? <p role="alert" className="py-20 text-center text-sm text-destructive">{error}</p> : <ProListSkeleton />;
 
   const base = `/pro/${data.me.slug}`, t = today();
   const term = q.trim().toLowerCase();
