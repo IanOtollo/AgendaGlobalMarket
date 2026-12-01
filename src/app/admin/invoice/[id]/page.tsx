@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Globe, Printer } from "lucide-react";
+import { ArrowLeft, Printer } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { BRAND } from "@/lib/config";
 import { balanceOf, invoiceNo, itemsOf, paidOf, payStatus, totalOf } from "@/lib/billing";
@@ -34,10 +34,9 @@ export default function Invoice() {
       <article className="mx-auto flex w-full max-w-[210mm] flex-col rounded-lg border border-border/50 bg-card p-6 [print-color-adjust:exact] sm:min-h-[297mm] sm:p-[15mm] print:min-h-[296mm] print:w-[210mm] print:max-w-none print:rounded-none print:border-0 print:p-[15mm]">
         <header className="flex flex-wrap items-start justify-between gap-6">
           <div>
-            <span className="flex items-center gap-3 font-semibold">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-brand"><Globe className="h-5 w-5" /></span>
-              {settings.businessName}
-            </span>
+            {/* The real company logo (full colour version for white paper). Plain <img> so it prints reliably. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/logo.png" alt={settings.businessName} width={780} height={638} className="h-24 w-auto" />
             <p className="mt-3 text-sm text-muted-foreground">{settings.adminPhone}<br />{BRAND.email}<br />{BRAND.website}</p>
           </div>
           <div className="text-right">
