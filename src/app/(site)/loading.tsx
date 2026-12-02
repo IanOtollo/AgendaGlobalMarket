@@ -1,6 +1,6 @@
-import { BrandLoader } from "@/components/ui/brand-loader";
+import { SiteRouteSkeleton } from "@/components/site/route-skeletons";
 
-// Public site page changes: the header and footer stay put and the real logo shows in the page area.
+// Public site page changes: the header and footer stay put, and the page area shows a placeholder built from the real page being opened.
 export default function Loading() {
-  return <BrandLoader full={false} adaptive className="min-h-[60vh] py-16" />;
+  return <SiteRouteSkeleton />;
 }

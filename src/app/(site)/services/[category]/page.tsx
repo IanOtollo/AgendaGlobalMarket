@@ -7,7 +7,7 @@ import { serviceDetail } from "@/content/services";
 import { Breadcrumbs, Container, Section } from "@/components/ds/primitives";
 import { BrowseView } from "@/components/site/browse-view";
 import { CategoryRail } from "@/components/site/category-rail";
-import { ProCardSkeleton, ProGrid } from "@/components/site/pro-card";
+import { BrowseSkeleton } from "@/components/site/route-skeletons";
 import { iconOf, tradeBySlug, tradesOf } from "@/lib/trades";
 import { QuoteForm } from "@/components/site/quote-form";
 import { ButtonLink } from "@/components/ds/button";
@@ -82,7 +82,7 @@ export default async function CategoryPage({ params }: { params: { category: str
       </Section>
       <Section id="professionals" className="scroll-mt-20">
         <Container>
-          <Suspense fallback={<ProGrid><ProCardSkeleton /><ProCardSkeleton /><ProCardSkeleton /></ProGrid>}><BrowseView category={c.name} /></Suspense>
+          <Suspense fallback={<BrowseSkeleton />}><BrowseView category={c.name} /></Suspense>
         </Container>
       </Section>
       <Section className="border-t border-border" aria-labelledby="other-h">

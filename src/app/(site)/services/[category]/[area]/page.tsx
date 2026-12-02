@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Accordion, Breadcrumbs, Container, Section } from "@/components/ds/primitives";
 import { BrowseView } from "@/components/site/browse-view";
-import { ProCard, ProCardSkeleton, ProGrid } from "@/components/site/pro-card";
+import { ProCard, ProGrid } from "@/components/site/pro-card";
+import { BrowseSkeleton } from "@/components/site/route-skeletons";
 import { kes } from "@/lib/kes";
 import { AREA_BY_SLUG, AREA_LIST } from "@/lib/areas";
 import { tradeBySlug, tradesOf } from "@/lib/trades";
@@ -84,7 +85,7 @@ export default async function AreaLanding({ params }: { params: { category: stri
       <Section className="border-t border-border !pt-12 md:!pt-16">
         <Container>
           <h2 className="mb-8 text-h2">Filter all {category.name.toLowerCase()} professionals</h2>
-          <Suspense fallback={<ProGrid><ProCardSkeleton /><ProCardSkeleton /><ProCardSkeleton /></ProGrid>}><BrowseView category={category.name} areaLock={area.slug} /></Suspense>
+          <Suspense fallback={<BrowseSkeleton />}><BrowseView category={category.name} areaLock={area.slug} /></Suspense>
         </Container>
       </Section>
 

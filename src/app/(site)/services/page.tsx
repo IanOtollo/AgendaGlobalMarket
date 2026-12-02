@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Breadcrumbs, Container, Section } from "@/components/ds/primitives";
 import { BrowseView } from "@/components/site/browse-view";
 import { CategoryRail } from "@/components/site/category-rail";
-import { ProCardSkeleton, ProGrid } from "@/components/site/pro-card";
+import { BrowseSkeleton } from "@/components/site/route-skeletons";
 import { getPublicPros } from "@/server/public";
 
 export const metadata: Metadata = {
@@ -27,7 +27,7 @@ export default async function ServicesPage() {
       </Section>
       <Section className="!pt-4 md:!pt-8">
         <Container>
-          <Suspense fallback={<ProGrid><ProCardSkeleton /><ProCardSkeleton /><ProCardSkeleton /></ProGrid>}><BrowseView /></Suspense>
+          <Suspense fallback={<BrowseSkeleton />}><BrowseView /></Suspense>
         </Container>
       </Section>
     </>

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Accordion, Container, Section } from "@/components/ds/primitives";
 import { BecomeProBand, CorporateBand, FinalCta, HomeHero, HomeResults, ManagedProcess, Positioning, ServicesGrid, SocialProof, TrustBand } from "@/components/site/home";
-import { ProCardSkeleton, ProGrid } from "@/components/site/pro-card";
+import { HomeResultsSkeleton } from "@/components/site/route-skeletons";
 import { JsonLd, faqLd, organizationLd, websiteLd } from "@/lib/schema";
 import { FAQ_HOME } from "@/lib/faq";
 import { getPublicSettings } from "@/server/public";
@@ -22,7 +22,7 @@ export default async function HomePage() {
       <ServicesGrid />
       <CorporateBand />
       <ManagedProcess />
-      <Suspense fallback={<Container className="py-8"><ProGrid><ProCardSkeleton /><ProCardSkeleton /><ProCardSkeleton /><ProCardSkeleton /></ProGrid></Container>}>
+      <Suspense fallback={<HomeResultsSkeleton />}>
         <HomeResults />
       </Suspense>
 
