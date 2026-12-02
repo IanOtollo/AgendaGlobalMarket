@@ -47,3 +47,16 @@ export async function verifySession(token: string | undefined, secret: string | 
 export const sessionCookie = (value: string, maxAge = SESSION_MAX_AGE) => ({
   name: COOKIE, value, httpOnly: true, sameSite: "strict" as const, secure: process.env.NODE_ENV === "production", path: "/", maxAge,
 });
+
+/**
+ * The key that signs sessions. SESSION_SECRET when it is set (and at least 32 characters). Otherwise a key derived from APP_SECRET,
+ * the server-only secret the site already needs to reach its database: it is as secret as that value, never leaves the server, and
+ * means sign-in works without any extra setting. (Set SESSION_SECRET to give sessions a key of their own, and rotate it to sign everyone out.)
+ */
+export async function getSessionSecret(): Promise<string | undefined> {
+  const own = process.env.SESSION_SECRET;
+  if (own && own.length >= 32) return own;
+  const base = process.env.APP_SECRET;
+  if (!base || base.length < 16) return undefined;
+  return b64url(await crypto.subtle.digest("SHA-256", enc.encode(`agm-session-key-v1:${base}`)));
+}

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createSession, sessionCookie } from "@/lib/session";
+import { createSession, getSessionSecret, sessionCookie } from "@/lib/session";
 import { normalizeLoginId } from "@/lib/login-id";
 import { isWorking } from "@/lib/team";
 import { safeEqual, verifyPassword } from "@/server/password";
@@ -28,7 +28,7 @@ async function withSession(role: "admin" | "pro", sub: string, secret: string, e
 // into the pro portal; otherwise it is the admin's email. The same checks run for both.
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return fail("Forbidden", 403);
-  const secret = process.env.SESSION_SECRET;
+  const secret = await getSessionSecret();
   const text = await req.text();
   if (text.length > 2_000) return fail("Invalid request", 400);
   let body: { email?: unknown; password?: unknown };
@@ -46,7 +46,7 @@ export async function POST(req: Request) {
 
   // Pro sign-in (also works in open mode, so pros can sign in while the admin area is still open).
   // A name that belongs to a pro is NEVER treated as an admin attempt, in open mode or not. If the server cannot make sessions
-  // (SESSION_SECRET missing or too short) we say so, instead of letting the request fall through to the open admin.
+  // (no SESSION_SECRET and no APP_SECRET to derive one from) we say so, instead of letting the request fall through to the open admin.
   const id = normalizeLoginId(raw);
   const pro = id ? (await getDb()).providers.find((p) => p.loginId && normalizeLoginId(p.loginId) === id) : undefined;
   if (pro) {

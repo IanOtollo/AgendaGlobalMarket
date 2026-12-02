@@ -1,9 +1,9 @@
 import { cookies } from "next/headers";
-import { COOKIE, verifySession } from "@/lib/session";
+import { COOKIE, getSessionSecret, verifySession } from "@/lib/session";
 import { getDb } from "./db";
 import { isWorking } from "@/lib/team";
 
-const session = () => verifySession(cookies().get(COOKIE)?.value, process.env.SESSION_SECRET);
+const session = async () => verifySession(cookies().get(COOKIE)?.value, await getSessionSecret());
 
 // Returns the signed-in admin, or null. A pro's session is never an admin session, even in open mode.
 export async function getAdmin() {

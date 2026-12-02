@@ -5,7 +5,7 @@ import { getCred, setCred } from "@/server/creds";
 import { hashPassword, verifyPassword } from "@/server/password";
 import { clientIp, sameOrigin } from "@/server/ratelimit";
 import { loginFailed, loginLockedFor } from "@/server/guard";
-import { createSession, sessionCookie } from "@/lib/session";
+import { createSession, getSessionSecret, sessionCookie } from "@/lib/session";
 import { passwordProblem } from "@/lib/password-policy";
 
 export const dynamic = "force-dynamic";
@@ -34,6 +34,6 @@ export async function POST(req: Request) {
   const from = new Date(Math.floor(Date.now() / 1000) * 1000).toISOString();
   await applyChanges({ upserts: [{ coll: "providers", rid: pro.pid, data: { ...me, sessionsValidFrom: from } as unknown as Record<string, unknown> }] }, `pro:${pro.pid}`);
   const res = NextResponse.json({ ok: true }, { headers: noStore });
-  res.cookies.set(sessionCookie(await createSession(`pro:${pro.pid}`, process.env.SESSION_SECRET as string, { role: "pro", pid: pro.pid, slug: pro.slug })));
+  res.cookies.set(sessionCookie(await createSession(`pro:${pro.pid}`, (await getSessionSecret()) as string, { role: "pro", pid: pro.pid, slug: pro.slug })));
   return res;
 }
