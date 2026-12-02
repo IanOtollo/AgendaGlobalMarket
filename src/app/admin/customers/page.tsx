@@ -24,7 +24,7 @@ export default function Customers() {
       <PageHeader title="Customers" subtitle={`${customers.length} on record`} action={<Button onClick={() => setOpen(true)}><Plus className="h-4 w-4" /> Add customer</Button>} />
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by name, phone or address"
         className="mb-4 w-full max-w-sm rounded-md border border-border bg-card px-4 py-2.5 text-sm outline-none transition focus:border-foreground/40" />
-      <div className="overflow-x-auto rounded-lg border border-border bg-card">
+      <div className="relative overflow-x-auto rounded-lg border border-border bg-card">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-border text-muted-foreground">
             <tr>{["Name", "Phone", "Address", "Work orders"].map((h) => <th key={h} className="px-6 py-3 font-medium">{h}</th>)}</tr>

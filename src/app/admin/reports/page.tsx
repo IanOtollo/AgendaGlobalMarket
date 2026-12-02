@@ -180,7 +180,7 @@ function Invoices({ rows, resetKey }: { rows: ReturnType<typeof filterOrders>; r
           <header className="border-b border-border px-5 py-4"><h2 className="font-semibold">Invoices</h2><p className="text-sm text-muted-foreground">Every invoiced job in this report, newest first.</p></header>
           {inv.length === 0 ? <p className="px-5 py-10 text-center text-sm text-muted-foreground">No invoiced jobs in this report. Add prices on a work order to invoice it.</p> : (
             <>
-              <div className="overflow-x-auto">
+              <div className="relative overflow-x-auto">
                 <table className="w-full min-w-[56rem]">
                   <thead className="border-b border-border bg-muted/40"><tr>
                     <th className={th}>Invoice</th><th className={th}>Date</th><th className={th}>Customer</th><th className={th}>Job</th>
@@ -275,7 +275,7 @@ function Operations({ rows }: { rows: ReturnType<typeof filterOrders> }) {
     <>
       <section className={card}>
         <header className="border-b border-border px-5 py-4"><h2 className="font-semibold">Jobs over time</h2><p className="text-sm text-muted-foreground">Jobs per {tr.unit}. Hover a bar for the value invoiced.</p></header>
-        <div className="overflow-x-auto px-5 pb-4 pt-5">
+        <div className="relative overflow-x-auto px-5 pb-4 pt-5">
           <div className="flex h-40 items-end gap-1.5" style={{ minWidth: `${tr.points.length * 1.6}rem` }}>
             {tr.points.map((p) => (
               <div key={p.key} className="flex h-full min-w-0 flex-1 flex-col justify-end" title={`${p.label}: ${p.jobs} job${p.jobs === 1 ? "" : "s"}, ${money(p.invoiced)} invoiced`}>
@@ -311,7 +311,7 @@ function Operations({ rows }: { rows: ReturnType<typeof filterOrders> }) {
 
       <section className={card}>
         <header className="border-b border-border px-5 py-4"><h2 className="font-semibold">Operations log</h2><p className="text-sm text-muted-foreground">Every job in this report, newest first.</p></header>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[52rem]">
             <thead className="border-b border-border bg-muted/40"><tr><th className={th}>Work order</th><th className={th}>Date</th><th className={th}>Customer</th><th className={th}>Job</th><th className={th}>Area</th><th className={th}>Provider</th><th className={th}>Status</th></tr></thead>
             <tbody className="divide-y divide-border">
@@ -366,7 +366,7 @@ function Workers({ rows }: { rows: ReturnType<typeof filterOrders> }) {
         </p>
       </header>
       {data.length === 0 ? <p className="px-5 py-10 text-center text-sm text-muted-foreground">No team members yet.</p> : (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[60rem]">
             <thead className="border-b border-border bg-muted/40"><tr>
               {head("name", "Worker", false)}{head("assigned", "Assigned")}{head("completed", "Completed")}<th className={cn(th, "text-right")}>Active</th>

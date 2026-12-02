@@ -12,7 +12,7 @@ export function Gallery({ images, alt }: { images: string[]; alt: string }) {
   return (
     <>
       <div className="relative sm:hidden">
-        <div ref={strip} onScroll={onScroll} className="flex snap-x snap-mandatory overflow-x-auto rounded-card" role="group" aria-label={`${alt} photos`}>
+        <div ref={strip} onScroll={onScroll} className="flex snap-x snap-mandatory relative overflow-x-auto rounded-card" role="group" aria-label={`${alt} photos`}>
           {images.map((src, i) => (
             <button key={src} onClick={() => setOpen(i)} className="aspect-[4/3] w-full shrink-0 snap-center" aria-label={`Open photo ${i + 1} of ${images.length}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}

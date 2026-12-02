@@ -96,7 +96,7 @@ function Rail({ title, children, id }: { title: string; children: React.ReactNod
   return (
     <section aria-labelledby={id} className="mt-14">
       <h2 id={id} className="text-h3">{title}</h2>
-      <div className="-mx-5 mt-5 flex snap-x gap-4 overflow-x-auto px-5 pb-3 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0 [&>*]:snap-start">{children}</div>
+      <div className="-mx-5 mt-5 flex snap-x gap-4 relative overflow-x-auto px-5 pb-3 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0 [&>*]:snap-start">{children}</div>
     </section>
   );
 }

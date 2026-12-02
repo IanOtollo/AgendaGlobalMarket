@@ -82,7 +82,7 @@ export default function WorkOrders() {
           {!rows.length && <li className="px-4 py-12 text-center text-sm text-muted-foreground">No work orders match.</li>}
         </ul>
 
-        <div className="hidden overflow-x-auto md:block">
+        <div className="hidden relative overflow-x-auto md:block">
           <table className="w-full min-w-[56rem] text-left text-sm">
             <thead className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground">
               <tr>

@@ -13,7 +13,7 @@ export function CategoryRail({ selected, onSelect, hrefFor }: { selected?: strin
   const CATEGORY_LIST = useTrades();
   const tile = "flex w-36 shrink-0 snap-start flex-col overflow-hidden rounded-card border text-left transition duration-150 ease-ui lg:w-auto";
   return (
-    <ul className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(7.25rem,1fr))] lg:overflow-visible lg:px-0" aria-label="Trades">
+    <ul className="-mx-5 flex snap-x gap-3 relative overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(7.25rem,1fr))] lg:overflow-visible lg:px-0" aria-label="Trades">
       {CATEGORY_LIST.map((c) => {
         const Icon = iconOf(c.icon);
         const n = pros.filter((p) => p.category === c.name).length;

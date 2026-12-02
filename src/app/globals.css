@@ -96,6 +96,8 @@
 }
 
 html { scroll-padding-top: 5rem; }
+/* The page itself never scrolls sideways. Rows that should scroll (card rails, wide tables) do it inside their own box. `clip`, unlike `hidden`, keeps sticky headers working. */
+html, body { overflow-x: clip; }
 body { @apply bg-background text-foreground antialiased; font-size: 1rem; line-height: 1.55; }
 h1, h2, h3 { @apply tracking-tight leading-tight; }
 

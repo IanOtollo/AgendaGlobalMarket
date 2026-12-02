@@ -52,7 +52,7 @@ export default function Schedule() {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-border/50 bg-card">
+      <div className="relative overflow-x-auto rounded-lg border border-border/50 bg-card">
         <table className="w-full min-w-[56rem] table-fixed text-left text-sm">
           <thead className="border-b border-border/60">
             <tr>

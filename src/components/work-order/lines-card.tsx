@@ -48,7 +48,7 @@ export function LinesCard({ wo }: { wo: WorkOrder }) {
         {!items.length && <li className="px-4 py-8 text-center text-sm text-muted-foreground">No services or parts added yet.</li>}
       </ul>
 
-      <div className="hidden overflow-x-auto sm:block">
+      <div className="hidden relative overflow-x-auto sm:block">
         <table className="w-full min-w-[40rem] text-sm">
           <thead className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
