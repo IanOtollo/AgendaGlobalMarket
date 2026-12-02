@@ -3,15 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { navigateWithTransition } from "@/lib/view-transition";
-import { ArrowRight, Star } from "lucide-react";
+import { ArrowRight, BadgeCheck, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { kmLabel } from "@/lib/location";
 import { ProfileGlyph } from "./profile-glyph";
 import { track } from "@/lib/analytics";
 import { Pill, Skeleton } from "@/components/ds/primitives";
 import type { PublicPro } from "@/lib/types";
-
-import { kes } from "@/lib/kes";
+
 
 const AVAIL = {
   today: { label: "Available today", tone: "success" as const },
@@ -28,6 +27,11 @@ export function ProAvatar({ pro, className, size = "card" }: { pro: PublicPro; c
       <ProfileGlyph className={cn("relative text-inverse-foreground/85", size === "sm" ? "h-9 w-9" : size === "xl" ? "h-60 w-60" : "h-28 w-28")} />
     </div>
   );
+}
+
+/** Shown on every listed pro: the office has vetted them. The word "Verified" is never used for anyone who has not been. */
+export function VerifiedBadge({ className, label = "Verified" }: { className?: string; label?: string }) {
+  return <span className={cn("inline-flex items-center gap-1 whitespace-nowrap text-[13px] font-semibold text-verified", className)}><BadgeCheck className="h-4 w-4 shrink-0" aria-hidden />{label}</span>;
 }
 
 export function RatingLine({ pro }: { pro: PublicPro }) {
@@ -72,6 +76,7 @@ export function ProCard({ pro, km, variant = "default", selected }: { pro: Publi
       {/* Compact on phones so two cards sit side by side; roomier from tablet up. */}
       <div className="flex flex-1 flex-col p-2.5 sm:p-3.5">
         <h3 className="break-words text-[15px] font-semibold leading-snug">{pro.name}</h3>
+        <VerifiedBadge className="mt-0.5" />
         <p className="break-words text-[13px] leading-snug text-muted-foreground sm:text-sm">{pro.category} · {pro.area}</p>
         <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] sm:mt-2 sm:text-sm">
           <RatingLine pro={pro} />
@@ -79,8 +84,7 @@ export function ProCard({ pro, km, variant = "default", selected }: { pro: Publi
         </p>
         <p className="mb-2.5 mt-1 text-[13px] text-muted-foreground sm:mb-3 sm:text-sm">{pro.years} {pro.years === 1 ? "year" : "years"} experience</p>
         <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-2 sm:gap-3 sm:pt-2.5">
-          {/* Never cut off: if the card is too narrow, "/ visit" drops to the next line instead of being truncated. */}
-          <span className="min-w-0 text-[13px] font-semibold leading-snug sm:text-sm">{pro.fromPrice != null ? <>From {kes(pro.fromPrice)}{" "}<span className="hidden whitespace-nowrap font-normal text-muted-foreground sm:inline">/ visit</span></> : <span className="font-medium text-muted-foreground">View profile</span>}</span>
+          <span className="min-w-0 text-[13px] font-semibold leading-snug sm:text-sm">View profile</span>
           <span className="flex shrink-0 items-center gap-1 text-[15px] font-medium text-foreground">
             <span className="hidden opacity-0 transition-opacity duration-150 group-hover:opacity-100 sm:inline">View</span>
             <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />

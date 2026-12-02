@@ -1,7 +1,5 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
-import { serviceDetail } from "@/content/services";
 import { iconOf } from "@/lib/trades";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
@@ -13,21 +11,16 @@ export function CategoryRail({ selected, onSelect, hrefFor }: { selected?: strin
   const CATEGORY_LIST = useTrades();
   const tile = "flex w-36 shrink-0 snap-start flex-col overflow-hidden rounded-card border text-left transition duration-150 ease-ui lg:w-auto";
   return (
-    <ul className="-mx-5 flex snap-x gap-3 relative overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(7.25rem,1fr))] lg:overflow-visible lg:px-0" aria-label="Trades">
+    <ul className="-mx-5 flex snap-x gap-3 relative overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] lg:overflow-visible lg:px-0" aria-label="Trades">
       {CATEGORY_LIST.map((c) => {
         const Icon = iconOf(c.icon);
         const n = pros.filter((p) => p.category === c.name).length;
         const on = selected === c.name;
-        const d = serviceDetail(c.name);
         const body = (
           <>
-            {/* The whole service photo (4:5, nothing cropped) fills the top of the tile; a trade without a photo shows its icon instead. */}
-            <span className="relative block aspect-[4/5] w-full shrink-0 overflow-hidden bg-muted">
-              {d ? (
-                <Image src={d.image} alt="" fill unoptimized sizes="(min-width: 1024px) 130px, 144px" className="object-cover" />
-              ) : (
-                <span className="flex h-full items-center justify-center text-muted-foreground"><Icon className="h-8 w-8" strokeWidth={1.5} aria-hidden /></span>
-              )}
+            {/* One consistent icon tile per service (the flyer photos repeat across related services, so they stay on the service pages). */}
+            <span className={cn("flex aspect-[5/3] w-full shrink-0 items-center justify-center", on ? "bg-primary text-primary-foreground" : "bg-muted text-foreground")}>
+              <Icon className="h-8 w-8" strokeWidth={1.5} aria-hidden />
             </span>
             <span className="block px-2.5 py-2"><span className="block text-[14px] font-semibold leading-snug">{c.name}</span><span className="block text-small text-muted-foreground">{n} {n === 1 ? "pro" : "pros"}</span></span>
           </>

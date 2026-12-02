@@ -8,7 +8,9 @@ import { Breadcrumbs, Container, Section } from "@/components/ds/primitives";
 import { BrowseView } from "@/components/site/browse-view";
 import { CategoryRail } from "@/components/site/category-rail";
 import { ProCardSkeleton, ProGrid } from "@/components/site/pro-card";
-import { tradeBySlug, tradesOf } from "@/lib/trades";
+import { iconOf, tradeBySlug, tradesOf } from "@/lib/trades";
+import { QuoteForm } from "@/components/site/quote-form";
+import { ButtonLink } from "@/components/ds/button";
 import { getPublicPros, getPublicSettings } from "@/server/public";
 
 export const revalidate = 30; // rebuilt in the background at most this often, so traffic is served from cache
@@ -27,9 +29,11 @@ export async function generateMetadata({ params }: { params: { category: string 
 }
 
 export default async function CategoryPage({ params }: { params: { category: string } }) {
-  const c = tradeBySlug(tradesOf(await getPublicSettings()), params.category);
+  const settings = await getPublicSettings();
+  const c = tradeBySlug(tradesOf(settings), params.category);
   if (!c) notFound();
   const d = serviceDetail(c.name);
+  const Icon = iconOf(c.icon);
   return (
     <>
       <Section className="!pb-8 !pt-8 md:!pt-12">
@@ -39,6 +43,10 @@ export default async function CategoryPage({ params }: { params: { category: str
             <div>
               <h1 className="text-h1">{d?.title ?? `${c.name} professionals`}</h1>
               <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">{c.blurb}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <ButtonLink href="#request" variant="accent" size="lg">Request a quote</ButtonLink>
+                <ButtonLink href="#professionals" variant="secondary" size="lg">Find a professional</ButtonLink>
+              </div>
               {d && (
                 <>
                   <h2 className="mt-8 text-h3">Our {c.name.toLowerCase()} solutions</h2>
@@ -56,16 +64,31 @@ export default async function CategoryPage({ params }: { params: { category: str
             </div>
             {d && (
               <div className="relative aspect-[4/5] w-full max-w-sm justify-self-start overflow-hidden rounded-card border border-border bg-muted lg:max-w-none lg:justify-self-end">
-                <Image src={d.image} alt={`${d.title}: a One Agenda Global Market professional at work`} fill priority unoptimized sizes="(min-width: 1024px) 380px, 90vw" className="object-cover object-center" />
+                {!d.image && <div className="on-dark flex h-full flex-col items-center justify-center gap-4 bg-inverse p-8 text-center text-inverse-foreground"><Icon className="h-20 w-20 text-brand" strokeWidth={1.25} aria-hidden /><p className="text-h3">{c.name}</p></div>}
+                {d.image && <Image src={d.image} alt={`${d.title}: a One Agenda Global Market professional at work`} fill priority unoptimized sizes="(min-width: 1024px) 380px, 90vw" className="object-cover object-center" />}
               </div>
             )}
           </div>
-          <div className="mt-10"><CategoryRail selected={c.name} /></div>
         </Container>
       </Section>
-      <Section className="!pt-4 md:!pt-8">
+      <Section id="request" className="scroll-mt-20 border-t border-border bg-muted">
+        <Container className="grid items-start gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-14">
+          <div>
+            <h2 className="text-h2">Request {c.name.toLowerCase()} service</h2>
+            <p className="mt-4 max-w-[44ch] text-lg leading-relaxed text-muted-foreground">Describe the job and add photographs. The office quotes you and, once you agree, assigns a verified professional.</p>
+          </div>
+          <QuoteForm phone={settings.adminPhone} service={c.name} id="request-form" />
+        </Container>
+      </Section>
+      <Section id="professionals" className="scroll-mt-20">
         <Container>
           <Suspense fallback={<ProGrid><ProCardSkeleton /><ProCardSkeleton /><ProCardSkeleton /></ProGrid>}><BrowseView category={c.name} /></Suspense>
+        </Container>
+      </Section>
+      <Section className="border-t border-border" aria-labelledby="other-h">
+        <Container>
+          <h2 id="other-h" className="text-h3">Other services</h2>
+          <div className="mt-6"><CategoryRail /></div>
         </Container>
       </Section>
     </>

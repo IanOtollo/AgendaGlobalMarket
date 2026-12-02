@@ -135,7 +135,8 @@ export function StoreProvider({ children, initial }: { children: ReactNode; init
         const wo: WorkOrder = {
           id: uid("w"), no: nextNo(d), customerId: cust.id, requestId: r.id, category: r.category || "General",
           title: r.category ? `${r.category} service` : `Enquiry from ${r.name}`, description: r.description, providerId: r.providerId ?? null,
-          status: "new", priority: "normal", notes: r.email ? `Customer email: ${r.email}` : "", area: r.address || undefined, createdAt: new Date().toISOString(),
+          status: "new", priority: "normal",
+          notes: [r.email && `Customer email: ${r.email}`, r.preferredDate && `Customer would like a visit on ${r.preferredDate}${r.preferredTime ? ` from ${r.preferredTime}` : ""}`, r.photos?.length && `${r.photos.length} photo${r.photos.length > 1 ? "s" : ""} attached to the original request (see Requests)`].filter(Boolean).join("\n"), area: r.address || undefined, createdAt: new Date().toISOString(),
         };
         return {
           ...d, customers, workOrders: [wo, ...d.workOrders],

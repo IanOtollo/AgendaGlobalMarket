@@ -37,7 +37,7 @@ export function AdminShell({ children, email }: { children: React.ReactNode; ema
   return (
     <div className="min-h-screen bg-muted/40 print:bg-white lg:flex">
       {/* Desktop sidebar. On phones this is just a slim brand bar. */}
-      <aside className="bg-primary text-primary-foreground print:hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col">
+      <aside className="on-dark bg-primary text-primary-foreground print:hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col">
         <div className="flex items-center gap-3 px-4 py-3 lg:px-5 lg:py-6">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/logo-mark-dark.png" alt="" width={240} height={259} className="h-11 w-auto" />
@@ -59,10 +59,10 @@ export function AdminShell({ children, email }: { children: React.ReactNode; ema
                     {active && <span className="absolute inset-y-1.5 left-0 w-0.5 bg-brand" />}
                     <Icon className="h-4 w-4" /> {label}
                     {label === "Work Orders" && waiting > 0 && (
-                      <span className="ml-auto rounded-md bg-brand px-1.5 py-0.5 text-xs font-semibold text-primary">{waiting}</span>
+                      <span className="ml-auto rounded-md bg-brand px-1.5 py-0.5 text-xs font-semibold text-on-accent">{waiting}</span>
                     )}
                     {label === "Requests" && newRequests > 0 && (
-                      <span className="ml-auto rounded-md bg-brand px-1.5 py-0.5 text-xs font-semibold text-primary">{newRequests}</span>
+                      <span className="ml-auto rounded-md bg-brand px-1.5 py-0.5 text-xs font-semibold text-on-accent">{newRequests}</span>
                     )}
                   </Link>
                 );
@@ -103,7 +103,7 @@ export function AdminShell({ children, email }: { children: React.ReactNode; ema
                   <span className="relative">
                     <Icon className="h-5 w-5" strokeWidth={active ? 2.25 : 1.75} />
                     {label === "Work Orders" && waiting > 0 && (
-                      <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-md bg-brand px-1 text-center text-[10px] font-semibold leading-4 text-primary">{waiting}</span>
+                      <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-md bg-brand px-1 text-center text-[10px] font-semibold leading-4 text-on-accent">{waiting}</span>
                     )}
                   </span>
                   <span className="max-w-full truncate">{label === "Work Orders" ? "Orders" : label}</span>
@@ -115,7 +115,7 @@ export function AdminShell({ children, email }: { children: React.ReactNode; ema
             <button onClick={() => setMore((m) => !m)} aria-expanded={more} aria-haspopup="dialog"
               className={cn("relative flex w-full flex-col items-center gap-1 px-1 py-2.5 text-[11px] font-medium transition", moreActive || more ? "text-foreground" : "text-muted-foreground")}>
               {moreActive && <span className="absolute inset-x-5 top-0 h-0.5 bg-brand" />}
-              <span className="relative"><MoreHorizontal className="h-5 w-5" strokeWidth={moreActive || more ? 2.25 : 1.75} />{newRequests > 0 && <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-md bg-brand px-1 text-center text-[10px] font-semibold leading-4 text-primary">{newRequests}</span>}</span>
+              <span className="relative"><MoreHorizontal className="h-5 w-5" strokeWidth={moreActive || more ? 2.25 : 1.75} />{newRequests > 0 && <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-md bg-brand px-1 text-center text-[10px] font-semibold leading-4 text-on-accent">{newRequests}</span>}</span>
               <span>More</span>
             </button>
           </li>

@@ -20,14 +20,14 @@ export function SiteFooter({ phone, trades }: { phone: string; trades: Trade[] }
   return (
     <footer className="on-dark print:hidden bg-inverse text-inverse-foreground">
       <Container className="pb-4 pt-16">
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="grid gap-12 lg:grid-cols-[1.3fr_1.5fr_0.8fr_0.8fr]">
           <div>
             <BrandMarkDark />
             <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-inverse-foreground/75">
-              Your trusted property maintenance partner. Premium home, office and building care services, booked through one office.
+              Property care management. Everything your property needs, from one trusted partner.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <ButtonLink href="/become-a-pro" variant="accent">Apply as a pro</ButtonLink>
+              <ButtonLink href="/request-a-quote" variant="accent">Request a quote</ButtonLink>
               {phone && <ButtonLink href={wa("Hi, I have a question about your services.")} external variant="secondary" className="!border-inverse-foreground/40 !bg-transparent !text-inverse-foreground hover:!bg-inverse-foreground/10"><MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp us</ButtonLink>}
             </div>
             <ul className={`mt-6 space-y-1 ${col}`}>
@@ -38,16 +38,16 @@ export function SiteFooter({ phone, trades }: { phone: string; trades: Trade[] }
 
           <nav aria-label="Services">
             <p className="text-[15px] font-semibold">Services</p>
-            <ul className={`mt-3 space-y-0.5 ${col}`}>
+            <ul className={`mt-3 grid grid-cols-2 gap-x-6 ${col}`}>
               {CATEGORY_LIST.map((c) => <li key={c.slug}><Link href={`/services/${c.slug}`} className={link}>{c.name}</Link></li>)}
-              <li><Link href="/services" className={`${link} font-medium`}>All services</Link></li>
+              <li className="col-span-2"><Link href="/services" className={`${link} font-medium`}>All services</Link></li>
             </ul>
           </nav>
 
           <nav aria-label="Company">
             <p className="text-[15px] font-semibold">Company</p>
             <ul className={`mt-3 space-y-0.5 ${col}`}>
-              {[["About us", "/about"], ["How it works", "/how-it-works"], ["Trust and safety", "/trust-and-safety"], ["For pros", "/become-a-pro"]].map(([l, h]) => <li key={h}><Link href={h} className={link}>{l}</Link></li>)}
+              {[["About us", "/about"], ["Corporate & property management", "/corporate"], ["How it works", "/how-it-works"], ["Trust and safety", "/trust-and-safety"], ["Become a pro", "/become-a-pro"]].map(([l, h]) => <li key={h}><Link href={h} className={link}>{l}</Link></li>)}
             </ul>
           </nav>
 

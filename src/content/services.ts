@@ -2,7 +2,8 @@
 // Looked up by the trade's name, so a trade the admin adds or renames simply has no extra detail and shows its short description.
 export type ServiceDetail = {
   title: string; // the page heading, e.g. "Plumbing Services"
-  image: string; // under /public/images/services
+  image?: string; // under /public/images/services. Absent = no photograph supplied yet: the page shows a designed panel instead
+  alsoFor?: string[]; // who the service is for, shown as short tags
   solutions: string[];
   badges?: string[]; // short promises printed on the flyer
 };
@@ -32,17 +33,37 @@ const D: Record<string, ServiceDetail> = {
     title: "Landscaping & Gardening", image: "/images/services/landscaping-gardening.jpg",
     solutions: ["Garden design & layout", "Lawn installation & maintenance", "Planting, pruning & hedge trimming", "Irrigation system installation", "Outdoor beautification for homes, estates & offices"],
   },
-  "Fumigation & Pest Control": {
-    title: "Fumigation & Pest Control", image: "/images/services/pest-control.jpg",
-    solutions: ["General fumigation (homes & offices)", "Termite control", "Bedbug elimination", "Rodent (rats & mice) control", "Cockroach, ant & other insect control", "Safe, approved & eco-friendly products"],
-  },
-  "Laundry & Upholstery": {
-    title: "Professional Laundry & Upholstery Cleaning", image: "/images/services/laundry-upholstery.jpg", badges: ["Fresh", "Hygienic", "Professional"],
-    solutions: ["Laundry for household & institutional linen", "Carpet & curtain cleaning", "Upholstery cleaning (sofas, seats & office furniture)", "Bedbug removal & deep sanitation"],
-  },
   "Solar Water & Energy": {
     title: "Solar Water & Energy Solutions", image: "/images/services/solar-water-energy.jpg", badges: ["Sustainable", "Affordable", "Reliable"],
     solutions: ["Solar water heating systems", "Installation, servicing & maintenance", "Energy-saving solutions", "Systems for homes, estates & institutions"],
+  },
+  "Specialised Cleaning": {
+    title: "Specialised Cleaning", image: "/images/services/laundry-upholstery.jpg", badges: ["Fresh", "Hygienic", "Professional"],
+    solutions: ["Carpet & curtain cleaning", "Upholstery cleaning (sofas, seats & office furniture)", "Deep sanitation for homes, offices & institutions", "Mattress cleaning & sanitising"],
+  },
+  Laundry: {
+    title: "Professional Laundry", image: "/images/services/laundry-upholstery.jpg", badges: ["Fresh", "Hygienic", "Professional"],
+    solutions: ["Household laundry", "Institutional & hospitality linen", "Collection and delivery arranged through the office", "Scheduled laundry for regular customers"],
+  },
+  Fumigation: {
+    title: "Fumigation Services", image: "/images/services/pest-control.jpg",
+    solutions: ["General fumigation (homes & offices)", "Commercial premises, hotels & institutions", "Pre-occupation and post-construction fumigation", "Safe, approved & eco-friendly products"],
+  },
+  "Pest Control": {
+    title: "Pest Control", image: "/images/services/pest-control.jpg",
+    solutions: ["Termite control", "Rodent (rats & mice) control", "Cockroach, ant & other insect control", "Inspection and ongoing prevention plans"],
+  },
+  "Bedbug Removal": {
+    title: "Bedbug Removal", image: "/images/services/pest-control.jpg",
+    solutions: ["Inspection to find the source", "Bedbug elimination for homes, hotels & institutions", "Treatment of beds, furniture & surrounding areas", "Follow-up visit to confirm the problem is gone"],
+  },
+  "Pet Control": {
+    title: "Pet Control",
+    solutions: ["Flea and tick treatment for homes and compounds", "Removal of unwanted animals, handled humanely", "Advice on keeping pets and pests apart", "Treatment of areas pets use"],
+  },
+  "Moving & Storage": {
+    title: "Moving & Storage",
+    solutions: ["Home and apartment moves", "Office and commercial relocation", "Careful packing, loading and unloading", "Short and long-term storage"],
   },
 };
 

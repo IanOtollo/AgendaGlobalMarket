@@ -1,8 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Accordion, Container, Section } from "@/components/ds/primitives";
-import { BecomeProBand, FinalCta, HomeHero, HomeResults, SocialProof, TrustBand } from "@/components/site/home";
-import { HowItWorks } from "@/components/site/how-it-works";
+import { BecomeProBand, CorporateBand, FinalCta, HomeHero, HomeResults, ManagedProcess, Positioning, ServicesGrid, SocialProof, TrustBand } from "@/components/site/home";
 import { ProCardSkeleton, ProGrid } from "@/components/site/pro-card";
 import { JsonLd, faqLd, organizationLd, websiteLd } from "@/lib/schema";
 import { FAQ_HOME } from "@/lib/faq";
@@ -19,16 +18,13 @@ export default async function HomePage() {
       <JsonLd data={websiteLd()} />
       <JsonLd data={faqLd(FAQ_HOME)} />
       <HomeHero />
+      <Positioning />
+      <ServicesGrid />
+      <CorporateBand />
+      <ManagedProcess />
       <Suspense fallback={<Container className="py-8"><ProGrid><ProCardSkeleton /><ProCardSkeleton /><ProCardSkeleton /><ProCardSkeleton /></ProGrid></Container>}>
         <HomeResults />
       </Suspense>
-
-      <Section className="border-t border-border" aria-labelledby="how-h">
-        <Container>
-          <h2 id="how-h" className="text-h2">How it works</h2>
-          <HowItWorks phone={adminPhone} />
-        </Container>
-      </Section>
 
       <TrustBand />
       <SocialProof />

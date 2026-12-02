@@ -100,12 +100,12 @@ export function HeroMap() {
             <><p className="truncate text-sm font-semibold leading-tight">{hoveredPro.name}</p><p className="text-xs text-[#4B5563]">{hoveredPro.category} · {hoveredPro.area}</p></>
           ) : (
             <><p className="text-sm font-semibold leading-tight">{areaName ?? "Nairobi"}</p>
-              <p className="text-xs text-[#4B5563]">{areaName ? (areaCount ? `${areaCount} ${areaCount === 1 ? "professional" : "professionals"} based here` : "No professionals based here yet") : pros.length ? `${pros.length} ${pros.length === 1 ? "professional" : "professionals"} on the map` : "Tap an area to set yours"}</p></>
+              <p className="text-xs text-[#4B5563]">{areaName ? (areaCount ? `${areaCount} ${areaCount === 1 ? "professional" : "professionals"} based here` : "No professionals based here yet") : pros.length ? `${pros.length} verified ${pros.length === 1 ? "professional" : "professionals"} on the map` : "Tap an area to set yours"}</p></>
           )}
         </div>
       </div>
       <ul className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted-foreground" aria-label="Map key">
-        <li className="flex items-center gap-1.5"><svg viewBox="0 0 24 32" className="h-4 w-3" aria-hidden><path d="M12 31C12 31 2 19.5 2 12.5a10 10 0 0 1 20 0C22 19.5 12 31 12 31Z" fill="#FFC105" stroke="currentColor" strokeWidth="2.4" /></svg>A professional (tap for their profile)</li>
+        <li className="flex items-center gap-1.5"><svg viewBox="0 0 24 32" className="h-4 w-3" aria-hidden><path d="M12 31C12 31 2 19.5 2 12.5a10 10 0 0 1 20 0C22 19.5 12 31 12 31Z" fill="#FFC105" stroke="currentColor" strokeWidth="2.4" /></svg>A verified professional (tap for their profile)</li>
         <li className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#8E9BB8]" />Areas you can choose</li>
       </ul>
     </div>

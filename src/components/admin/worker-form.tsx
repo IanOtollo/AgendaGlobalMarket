@@ -24,7 +24,7 @@ export function WorkerForm({ initial, submitLabel, onSubmit }: { initial?: Provi
     joinedOn: initial?.joinedOn ?? today(), area: initial?.area ?? AREA_LIST[0].name,
     qualifications: initial?.qualifications.join(", ") ?? "", bio: initial?.bio ?? "",
     slug: initial?.slug ?? "", fromPrice: initial?.fromPrice != null ? String(initial.fromPrice) : "",
-    availability: initial?.availability ?? "", languages: initial?.languages?.join(", ") ?? "",
+    availability: initial?.availability ?? "",
     serviceRadiusKm: initial?.serviceRadiusKm != null ? String(initial.serviceRadiusKm) : "",
   });
   const [pinText, setPinText] = useState(initial?.pin ? `${initial.pin.lat}, ${initial.pin.lng}` : "");
@@ -57,9 +57,9 @@ export function WorkerForm({ initial, submitLabel, onSubmit }: { initial?: Provi
       slug: slugify(f.slug || f.name),
       fromPrice: f.fromPrice ? Number(f.fromPrice) : undefined,
       availability: (f.availability || undefined) as Provider["availability"],
-      languages: csv(f.languages).length ? csv(f.languages) : undefined,
       serviceRadiusKm: f.serviceRadiusKm ? Number(f.serviceRadiusKm) : undefined,
       photo, gallery: initial?.gallery, pin: pin ?? undefined,
+      verification: initial?.verification ?? { status: "pending" }, // new workers wait for the office to verify them
       active: initial?.active ?? true, employment: initial?.employment ?? "active", leftOn: initial?.leftOn, leftReason: initial?.leftReason,
     });
 
@@ -102,7 +102,6 @@ export function WorkerForm({ initial, submitLabel, onSubmit }: { initial?: Provi
               <option value="week">Available this week</option><option value="booked">Fully booked</option>
             </Select>
           </Field>
-          <Field label="Languages (comma separated, optional)"><Input value={f.languages} onChange={set("languages")} placeholder="English, Swahili" /></Field>
           <Field label="Service radius, km (optional)"><Input type="number" min={1} value={f.serviceRadiusKm} onChange={set("serviceRadiusKm")} /></Field>
         </div>
         <Field label="Web address name (optional)"><Input value={f.slug} onChange={set("slug")} placeholder={slugify(f.name) || "created from the name"} /></Field>

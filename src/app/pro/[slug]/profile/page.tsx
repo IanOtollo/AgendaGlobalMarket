@@ -9,7 +9,6 @@ import { Stars } from "@/components/ui/stars";
 import { ProfileGlyph } from "@/components/site/profile-glyph";
 import { useProProfile } from "@/components/pro/use-pro";
 import { ProProfileSkeleton } from "@/components/pro/skeletons";
-import { LANGUAGES } from "@/lib/languages";
 import type { ProProfile } from "@/server/pro-profile"; // type only
 
 const AVAIL = [["today", "Available today"], ["week", "This week"], ["booked", "Fully booked"]] as const;
@@ -47,17 +46,16 @@ function Profile({ p, onChange }: { p: ProProfile; onChange: (p: ProProfile) => 
 
   // ----- details -----
   const [bio, setBio] = useState(p.bio);
-  const [languages, setLanguages] = useState<string[]>(p.languages);
   const [availability, setAvailability] = useState(p.availability ?? "week");
   const [radius, setRadius] = useState(String(p.serviceRadiusKm ?? ""));
   const [phone, setPhone] = useState(p.phone);
   const [email, setEmail] = useState(p.email);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
-  const dirty = bio !== p.bio || availability !== (p.availability ?? "week") || radius !== String(p.serviceRadiusKm ?? "") || phone !== p.phone || email !== p.email || languages.join() !== p.languages.join();
+  const dirty = bio !== p.bio || availability !== (p.availability ?? "week") || radius !== String(p.serviceRadiusKm ?? "") || phone !== p.phone || email !== p.email;
   const save = async () => {
     setBusy(true); setMsg(null);
-    const body: Record<string, unknown> = { bio, languages, availability, phone, email };
+    const body: Record<string, unknown> = { bio, availability, phone, email };
     if (radius.trim()) body.serviceRadiusKm = Number(radius);
     try {
       const r = await fetch("/api/pro/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -159,17 +157,6 @@ function Profile({ p, onChange }: { p: ProProfile; onChange: (p: ProProfile) => 
                 <button type="button" key={k} onClick={() => setAvailability(k)} aria-pressed={availability === k}
                   className={cn("rounded-xl border px-2 py-2.5 text-center text-sm font-medium leading-tight transition", availability === k ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-muted")}>{label}</button>
               ))}
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend className="mb-2 text-sm font-medium text-muted-foreground">Languages you speak</legend>
-            <div className="flex flex-wrap gap-2">
-              {LANGUAGES.map((l) => {
-                const on = languages.includes(l);
-                return <button type="button" key={l} aria-pressed={on} onClick={() => setLanguages((s) => (on ? s.filter((x) => x !== l) : [...s, l]))}
-                  className={cn("rounded-full border px-3.5 py-1.5 text-sm transition", on ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:bg-muted")}>{l}</button>;
-              })}
             </div>
           </fieldset>
 

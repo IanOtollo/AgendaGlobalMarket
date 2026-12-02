@@ -120,6 +120,27 @@ const PROS = [
     PROS.push([name, trade, years, p2(areas).name, quals, price, p2(["today", "today", "week", "week", "booked"]), p2(langs), profile]);
   }
 }
+// The business now offers 14 services. The pros above were written for 9 trades, so the two merged trades are split here,
+// deterministically (by position, no random numbers, so nothing else in the seed changes). Counts stay uneven on purpose.
+{
+  const SPLIT = {
+    "Fumigation & Pest Control": ["Pest Control", "Fumigation", "Bedbug Removal", "Pest Control", "Pet Control", "Fumigation", "Bedbug Removal", "Pest Control", "Pet Control", "Fumigation", "Pest Control"],
+    "Laundry & Upholstery": ["Laundry", "Specialised Cleaning", "Moving & Storage", "Specialised Cleaning", "Laundry", "Moving & Storage", "Specialised Cleaning", "Laundry", "Moving & Storage", "Specialised Cleaning"],
+  };
+  const OWN = {
+    "Moving & Storage": ["Logistics & Removals Certificate", "Heavy Goods Handling Course", "Furniture Packing Course", "Driving Licence (Class C)"],
+    "Pet Control": ["Animal Handling Certificate", "Pest Control Operator Licence (PCPB)"],
+  };
+  const seen = {};
+  PROS.forEach((row) => {
+    const seq = SPLIT[row[1]];
+    if (!seq) return;
+    const k = (seen[row[1]] = (seen[row[1]] ?? -1) + 1);
+    row[1] = seq[k % seq.length];
+    const own = OWN[row[1]];
+    if (own) row[4] = own.slice(k % 2, (k % 2) + (row[2] < 3 ? 1 : 2));
+  });
+}
 // Two of the demo pros show the other states: one switched off (hidden from the site), one who has resigned.
 const SWITCHED_OFF = "Allan Kibet", RESIGNED = "Mary Naliaka";
 
@@ -130,8 +151,13 @@ const BIOS = {
   Masonry: "Walling, plastering, tiling, floors and general building and repair work.",
   Painting: "Interior and exterior painting, surface preparation and finishing.",
   "Landscaping & Gardening": "Garden design, lawn care, planting, pruning and irrigation for homes and compounds.",
-  "Fumigation & Pest Control": "Safe treatment and prevention for cockroaches, bedbugs, rodents, termites and other pests.",
-  "Laundry & Upholstery": "Carpet, curtain and upholstery cleaning, household and institutional laundry and sanitation.",
+  Fumigation: "Safe, approved fumigation for homes, offices and commercial premises.",
+  "Pest Control": "Treatment and prevention for cockroaches, rodents, termites, ants and other pests.",
+  "Bedbug Removal": "Inspection and thorough bedbug elimination for homes, hotels and institutions.",
+  "Pet Control": "Humane flea, tick and unwanted-animal control around homes and compounds.",
+  "Specialised Cleaning": "Carpet, curtain and upholstery cleaning and deep sanitation.",
+  Laundry: "Household and institutional laundry, collected and returned.",
+  "Moving & Storage": "Careful home and office moves, packing, loading and short-term storage.",
   "Solar Water & Energy": "Solar water heating and solar power installation, servicing and repairs.",
 };
 const COMMENTS = {
@@ -163,7 +189,8 @@ PROS.forEach(([name, category, years, area, qualifications, fromPrice, availabil
     bio: `${years >= 10 ? "Senior" : years >= 4 ? "Experienced" : "Up-and-coming"} ${category.toLowerCase()} professional in ${area}. ${BIOS[category]}`,
     active: name !== SWITCHED_OFF, phone: `0700 000 ${String(200 + i).padStart(3, "0")}`, email: `${login(name)}@gmail.com`, loginId: `${login(name)}@gmail.com`,
     idNumber: String(30000000 + Math.floor(rnd() * 9000000)), joinedOn: joined.toISOString().slice(0, 10),
-    employment: name === RESIGNED ? "resigned" : "active", slug: slugify(name), fromPrice, availability, languages,
+    verification: profile === "new" ? { status: "pending" } : { status: "verified", on: new Date(joined.getTime() + 21 * 86400000).toISOString().slice(0, 10), checks: years >= 4 && qualifications.length ? ["Identity confirmed", "Qualifications sighted", "References contacted", "Certificate of good conduct"] : ["Identity confirmed", "Qualifications sighted", "Certificate of good conduct"] },
+    employment: name === RESIGNED ? "resigned" : "active", slug: slugify(name), fromPrice, availability,
     serviceRadiusKm: pick([5, 8, 10, 15, 20]),
     ...(name === RESIGNED ? { leftOn: monthsAgo(1, 5).toISOString().slice(0, 10), leftReason: "Relocated to another county (demo)" } : {}),
   };
@@ -204,8 +231,13 @@ const live = [];
     Masonry: ["Perimeter wall repair", "Floor tiling", "Plastering of two rooms", "Gate pillar construction"],
     Painting: ["Repaint living room", "Exterior wall painting", "Office repaint", "Ceiling touch-up"],
     "Landscaping & Gardening": ["Lawn and hedge trimming", "New flower bed planting", "Compound clean-up", "Irrigation setup"],
-    "Fumigation & Pest Control": ["Cockroach treatment", "Bedbug treatment", "Rodent control", "Termite inspection"],
-    "Laundry & Upholstery": ["Sofa set cleaning", "Carpet deep clean", "Curtain cleaning", "Mattress sanitation"],
+    Fumigation: ["Office fumigation", "Pre-occupation fumigation", "Restaurant fumigation"],
+    "Pest Control": ["Cockroach treatment", "Rodent control", "Termite inspection", "Ant control"],
+    "Bedbug Removal": ["Bedbug treatment", "Hotel room bedbug treatment", "Bedbug follow-up visit"],
+    "Pet Control": ["Flea treatment", "Tick control in compound", "Stray animal removal"],
+    "Specialised Cleaning": ["Sofa set cleaning", "Carpet deep clean", "Curtain cleaning", "Mattress sanitation"],
+    Laundry: ["Household laundry collection", "Hotel linen laundry", "Weekly laundry service"],
+    "Moving & Storage": ["Two-bedroom apartment move", "Office relocation", "Furniture storage"],
     "Solar Water & Energy": ["Solar water heater service", "Panel installation quote", "Inverter fault check", "Battery replacement"],
   };
   const trades = Object.keys(TITLES);
@@ -247,8 +279,31 @@ const live = [];
   }
 }
 
+// Sample requests of every kind, so the admin Requests page shows what the website now collects.
+const requests = [
+  ["quote", "Wanjiru Kamande", "0700 000 301", "Plumbing", "Kilimani, Argwings Kodhek Rd", "Kitchen tap leaking under the sink, water collecting in the cabinet.", {}],
+  ["booking", "Sanjay Patel", "0700 000 302", "Electrical", "Parklands, 3rd Avenue", "Two sockets in the study are dead since last night. Would like someone to come in the morning.", { preferredDate: "+2", preferredTime: "08:00" }],
+  ["quote", "Naomi Waithera", "0700 000 303", "Painting", "Westlands, Woodvale Grove", "Repaint a three-bedroom apartment before a new tenant moves in.", {}],
+  ["booking", "Amina Hussein", "0700 000 304", "Bedbug Removal", "Eastleigh, 12th Street", "Bedbugs in two bedrooms. Need an inspection and treatment this week.", { preferredDate: "+3", preferredTime: "12:00" }],
+  ["corporate", "Daniel Kimathi", "daniel@riverside-apartments.example", "", "", "Monthly servicing and cleaning for a 40-unit apartment block in Kileleshwa, with a pest control schedule.", { organisation: "Riverside Apartments Management", propertyType: "Apartment or estate management", sites: "1 property" }],
+  ["corporate", "Grace Atieno", "0700 000 306", "", "", "Annual maintenance contract for three office floors, including cleaning and fumigation.", { organisation: "Meridian Offices Ltd", propertyType: "Corporate office", sites: "2 to 5 properties" }],
+  ["corporate", "Hotel manager", "0700 000 307", "", "", "Linen laundry, deep cleaning and quarterly pest control for a 60-room hotel.", { organisation: "Acacia Court Hotel", propertyType: "Hotel or hospitality", sites: "1 property" }],
+  ["application", "Joseph Wafula", "0700 000 308", "Plumbing", "Kasarani", "", { years: 7, qualifications: "Plumbing Trade Test Grade II; borehole pump installation course." }],
+  ["application", "Mercy Chebet", "0700 000 309", "Specialised Cleaning", "Lavington", "", { years: 4, qualifications: "Upholstery and carpet cleaning certificate." }],
+  ["quote", "Mark Githinji", "0700 000 310", "Moving & Storage", "Lavington Green", "Move a two-bedroom house to Karen, with two days of storage in between.", {}],
+  ["quote", "Brian Kosgei", "0700 000 311", "Pet Control", "South B Estate", "Fleas in the compound and around the dog kennel.", {}],
+].map(([kind, name, contact, category, address, description, extra], i) => {
+  const rec = { id: `demo-q${i + 1}`, kind, name, phone: contact.includes("@") ? "" : contact, ...(contact.includes("@") ? { email: contact } : {}), address, category, description,
+    status: retire ? "dismissed" : "new", createdAt: new Date(Date.now() - (i * 5 + 2) * 3600000).toISOString() };
+  for (const [k, v] of Object.entries(extra)) {
+    rec[k] = k === "preferredDate" && typeof v === "string" && v.startsWith("+") ? new Date(Date.now() + Number(v) * 86400000).toISOString().slice(0, 10) : v;
+  }
+  return rec;
+});
+
 const upserts = [
   ...providers.map((d) => ({ coll: "providers", rid: d.id, data: d })),
+  ...requests.map((d) => ({ coll: "requests", rid: d.id, data: d })), // on --retire they are written as dismissed
   ...(retire ? [] : [
     ...CUSTOMERS.map((d) => ({ coll: "customers", rid: d.id, data: d })),
     ...workOrders.map((d) => ({ coll: "workOrders", rid: d.id, data: d })),
@@ -276,4 +331,4 @@ if (env.CONVEX_URL && env.APP_SECRET) {
   writeFileSync(cf, JSON.stringify(creds));
   console.log(`data/db.json: wrote ${upserts.length} records.`);
 }
-console.log(retire ? `Retired ${providers.length} demo pros.` : `${providers.length} pros, ${CUSTOMERS.length} customers, ${workOrders.length + live.length} jobs (${live.length} open or recent), ${ratings.length} ratings.`);
+console.log(retire ? `Retired ${providers.length} demo pros.` : `${providers.filter((p) => p.verification.status === "verified").length} verified and ${providers.filter((p) => p.verification.status === "pending").length} awaiting verification; ${requests.length} sample requests; ${providers.length} pros, ${CUSTOMERS.length} customers, ${workOrders.length + live.length} jobs (${live.length} open or recent), ${ratings.length} ratings.`);

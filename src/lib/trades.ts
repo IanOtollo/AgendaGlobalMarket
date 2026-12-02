@@ -1,6 +1,6 @@
 import {
   Armchair, BrickWall, Bug, Droplets, Drill, Fan, Flame, Hammer, Home, KeyRound, Lightbulb, PaintRoller, Ruler, ShowerHead,
-  Shield, Shirt, Sparkles, Sprout, Sun, Truck, Wrench, Zap, type LucideIcon,
+  Shield, Shirt, Sparkles, Sprout, Sun, Truck, Wrench, Zap, BedDouble, PawPrint, Warehouse, Wind, type LucideIcon,
 } from "lucide-react";
 import { slugify } from "./slug";
 import type { Trade } from "./types";
@@ -10,12 +10,17 @@ export const DEFAULT_TRADES: Trade[] = [
   { id: "t-plumbing", name: "Plumbing", noun: "Plumbers", icon: "droplets", blurb: "Leaky tap? Blocked drain? Low water pressure? We fix it fast and right!" },
   { id: "t-electrical", name: "Electrical", noun: "Electricians", icon: "zap", blurb: "Safe, reliable and efficient electrical solutions for your home or business." },
   { id: "t-carpentry", name: "Carpentry", noun: "Carpenters", icon: "hammer", blurb: "Quality, custom and reliable carpentry solutions for your home and office." },
-  { id: "t-masonry", name: "Masonry", noun: "Masons", icon: "brick", blurb: "Strong, durable and professional building solutions." },
   { id: "t-painting", name: "Painting", noun: "Painters", icon: "paint", blurb: "Give your space a fresh, clean and lasting finish." },
+  { id: "t-masonry", name: "Masonry", noun: "Masons", icon: "brick", blurb: "Strong, durable and professional building solutions." },
   { id: "t-gardening", name: "Landscaping & Gardening", noun: "Landscapers and gardeners", icon: "garden", blurb: "Beautiful, healthy and well-maintained outdoor spaces." },
-  { id: "t-pest", name: "Fumigation & Pest Control", noun: "Pest control technicians", icon: "bug", blurb: "A cleaner, healthier and pest-free environment for your home or business." },
-  { id: "t-laundry", name: "Laundry & Upholstery", noun: "Laundry and cleaning specialists", icon: "shirt", blurb: "Laundry for household and institutional linen, carpet and curtain cleaning, upholstery cleaning, bedbug removal and deep sanitation." },
   { id: "t-solar", name: "Solar Water & Energy", noun: "Solar technicians", icon: "sun", blurb: "Clean, reliable and cost-saving energy for your home or business." },
+  { id: "t-cleaning", name: "Specialised Cleaning", noun: "Cleaning specialists", icon: "sparkles", blurb: "Carpet, curtain and upholstery cleaning and deep sanitation for homes, offices and institutions." },
+  { id: "t-laundry", name: "Laundry", noun: "Laundry specialists", icon: "shirt", blurb: "Laundry for household and institutional linen, collected, cleaned and returned." },
+  { id: "t-fumigation", name: "Fumigation", noun: "Fumigation technicians", icon: "wind", blurb: "Safe, approved fumigation for homes, offices and commercial premises." },
+  { id: "t-pest", name: "Pest Control", noun: "Pest control technicians", icon: "bug", blurb: "Termites, rodents, cockroaches and ants: treated and kept out." },
+  { id: "t-bedbug", name: "Bedbug Removal", noun: "Bedbug removal technicians", icon: "bed", blurb: "Thorough bedbug elimination for homes, hotels and institutions." },
+  { id: "t-pet", name: "Pet Control", noun: "Pet control technicians", icon: "paw", blurb: "Humane control of fleas, ticks and unwanted animals around your property." },
+  { id: "t-moving", name: "Moving & Storage", noun: "Movers", icon: "truck", blurb: "Careful moving for homes and offices, with storage when you need it." },
 ];
 
 /** Icons an admin can pick for a trade (stored by key, so the list can grow without touching saved data). */
@@ -28,6 +33,7 @@ export const TRADE_ICONS: Record<string, { Icon: LucideIcon; label: string }> = 
   ruler: { Icon: Ruler, label: "Measuring" }, lightbulb: { Icon: Lightbulb, label: "Lighting" }, shower: { Icon: ShowerHead, label: "Bathroom" },
   armchair: { Icon: Armchair, label: "Furniture" }, shield: { Icon: Shield, label: "Security" },
   sun: { Icon: Sun, label: "Solar" }, shirt: { Icon: Shirt, label: "Laundry" },
+  wind: { Icon: Wind, label: "Fumigation" }, bed: { Icon: BedDouble, label: "Bed" }, paw: { Icon: PawPrint, label: "Pets" }, warehouse: { Icon: Warehouse, label: "Storage" },
 };
 export const iconOf = (key?: string): LucideIcon => TRADE_ICONS[key ?? ""]?.Icon ?? Wrench;
 
@@ -42,9 +48,10 @@ export const categorySlug = slugify;
 // booking history, so it is labelled "Related trades" and never "customers also booked". New trades fall back to their neighbours.
 const EDITORIAL: Record<string, string[]> = {
   Plumbing: ["Solar Water & Energy", "Masonry"], Electrical: ["Solar Water & Energy", "Carpentry"], Carpentry: ["Painting", "Masonry"],
-  Masonry: ["Plumbing", "Painting"], Painting: ["Masonry", "Carpentry"], "Landscaping & Gardening": ["Fumigation & Pest Control", "Masonry"],
-  "Fumigation & Pest Control": ["Laundry & Upholstery", "Landscaping & Gardening"], "Laundry & Upholstery": ["Fumigation & Pest Control", "Painting"],
-  "Solar Water & Energy": ["Plumbing", "Electrical"],
+  Masonry: ["Plumbing", "Painting"], Painting: ["Masonry", "Carpentry"], "Landscaping & Gardening": ["Pest Control", "Masonry"],
+  "Solar Water & Energy": ["Plumbing", "Electrical"], "Specialised Cleaning": ["Laundry", "Bedbug Removal"], Laundry: ["Specialised Cleaning", "Bedbug Removal"],
+  Fumigation: ["Pest Control", "Bedbug Removal"], "Pest Control": ["Fumigation", "Pet Control"], "Bedbug Removal": ["Fumigation", "Specialised Cleaning"],
+  "Pet Control": ["Pest Control", "Specialised Cleaning"], "Moving & Storage": ["Specialised Cleaning", "Laundry"],
 };
 export function relatedOf(name: string, trades: { name: string }[]): string[] {
   const names = trades.map((t) => t.name);

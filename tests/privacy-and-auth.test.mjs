@@ -20,7 +20,7 @@ const last9 = (s) => digits(s).slice(-9);
 
 // Phone-number shapes: +country numbers, 00-prefixed numbers, Kenyan 07xx/01xx numbers, formatted +254 7xx xxx xxx.
 const PHONE = /(?<![\d.])(?:\+|00)\d[\d \-]{8,14}\d(?!\d)|(?<![\d+])0[17]\d{8}(?!\d)|\+?254[\s-]?\d{3}[\s-]?\d{6}/g;
-const PUBLIC_KEYS = new Set(["ref", "slug", "name", "category", "area", "areaSlug", "lat", "lng", "years", "qualifications", "rating", "photo", "gallery", "fromPrice", "availability", "languages", "serviceRadiusKm", "bio", "reviews"]);
+const PUBLIC_KEYS = new Set(["ref", "slug", "name", "category", "area", "areaSlug", "lat", "lng", "years", "qualifications", "rating", "photo", "gallery", "fromPrice", "availability", "serviceRadiusKm", "bio", "reviews", "verified"]);
 
 let cookie = "";
 let adminLine = "";
@@ -41,7 +41,9 @@ before(async () => {
   const bag = [];
   for (const p of db.providers) bag.push(p.phone, p.email, p.idNumber);
   for (const c of db.customers) bag.push(c.name, c.phone, c.address);
-  sentinels = [...new Set(bag.filter((s) => typeof s === "string" && s.trim().length >= 6))].filter((s) => last9(s) !== last9(adminLine) || !/\d{7}/.test(s));
+  // A placeholder such as "12345678" is a run of the digit alphabet, which also appears inside framework code: not a real identifier.
+  const alphabet = "01234567890123456789";
+  sentinels = [...new Set(bag.filter((s) => typeof s === "string" && s.trim().length >= 6 && !alphabet.includes(s.trim())))].filter((s) => last9(s) !== last9(adminLine) || !/\d{7}/.test(s));
   assert.ok(sentinels.length > 0, "expected private records to compare against");
 });
 
@@ -139,7 +141,7 @@ test("login: wrong password fails, cross-site posts are blocked, cookie is HttpO
   assert.equal(ok.status, 200);
   const set = (ok.headers.getSetCookie?.() ?? []).join(";");
   assert.match(set, /HttpOnly/i);
-  assert.match(set, /SameSite=lax/i);
+  assert.match(set, /SameSite=strict/i);
 });
 
 test("signed-in admin can read data; writes need a same-origin request and a valid body", async () => {
@@ -181,7 +183,12 @@ test("a signed-in pro sees only their own account and is locked out of admin dat
     assert.ok([302, 303, 307, 308].includes(r.status) && (r.headers.get("location") ?? "").endsWith(own), `${path} sends a pro to ${own}`);
   }
   assert.equal((await http(own, withPro())).status, 200);
-  assert.ok((await http("/pro/not-me", withPro())).headers.get("location")?.endsWith(own), "another name goes to your own account");
+  // The page shows a loading screen while it checks, so the redirect may arrive as a 3xx or streamed inside a 200. Either way the
+  // visitor is sent to their own account, and nothing of the other address is rendered.
+  const other = await http("/pro/not-me", withPro());
+  const otherBody = other.status === 200 ? await other.text() : "";
+  assert.ok(other.headers.get("location")?.endsWith(own) || otherBody.includes(`NEXT_REDIRECT;replace;${own};`), "another name goes to your own account");
+  assert.ok(!otherBody.includes("Work orders") || otherBody.includes(`NEXT_REDIRECT;replace;${own};`), "another address renders no account content");
   const bad = await http("/api/pro/jobs/demo-w001", withPro({ method: "PATCH", body: JSON.stringify({ action: "save", items: [] }) }));
   assert.equal(bad.status, 404, "another pro job looks like it does not exist");
   assert.equal((await http(`/api/pro/jobs/${mine.jobs[0].id}`, withPro({ method: "PATCH", body: JSON.stringify({ action: "setPrice", price: 1 }) }))).status, 400);

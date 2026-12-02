@@ -14,6 +14,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Stars } from "@/components/ui/stars";
 import { WorkerForm } from "@/components/admin/worker-form";
 import { PortalLogin } from "@/components/admin/portal-login";
+import { VerificationPanel } from "@/components/admin/verification-panel";
 import { useConfirm } from "@/components/ui/confirm";
 import { useToast } from "@/components/ui/toast";
 
@@ -136,10 +137,12 @@ export function WorkerDrawer({ id, onClose }: { id: string | null; onClose: () =
                     </section>
                   )}
 
+                  {working && <VerificationPanel key={`${p.id}:${p.verification?.status ?? "pending"}`} p={p} />}
+
                   {working && (
                     <label className="flex items-center justify-between gap-4 rounded-lg border border-border/60 p-4">
                       <span><span className="block text-sm font-medium">Listed on the public site</span>
-                        <span className="block text-xs text-muted-foreground">Turn off for leave or a break. They stay on staff but can&apos;t be booked.</span></span>
+                        <span className="block text-xs text-muted-foreground">Turn off for leave or a break. They stay on staff but can&apos;t be booked. Only verified workers appear on the website.</span></span>
                       <input type="checkbox" checked={p.active} onChange={(e) => updateProvider(p.id, { active: e.target.checked })} className="h-5 w-5" />
                     </label>
                   )}

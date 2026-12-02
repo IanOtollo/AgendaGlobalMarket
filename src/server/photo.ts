@@ -20,7 +20,12 @@ export async function storePhoto(req: Request): Promise<{ url: string } | { erro
   let file: File | null = null;
   try { const f = (await req.formData()).get("file"); file = f instanceof File ? f : null; } catch { /* fallthrough */ }
   if (!file) return { error: "No file", status: 400 };
-  if (file.size > MAX) return { error: "Photo must be 2 MB or smaller", status: 413 };
+  return storeImageFile(file);
+}
+
+/** Checks (size, real image type) and stores one image. Shared by profile photos and the public quote form's job photos. */
+export async function storeImageFile(file: File, max = MAX): Promise<{ url: string } | { error: string; status: number }> {
+  if (file.size > max) return { error: `Photo must be ${Math.round(max / 1048576)} MB or smaller`, status: 413 };
   const buf = Buffer.from(await file.arrayBuffer());
   const ext = sniff(buf);
   if (!ext) return { error: "Use a JPG, PNG or WebP photo", status: 415 };

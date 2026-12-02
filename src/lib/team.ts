@@ -4,8 +4,14 @@ import { today } from "./utils";
 
 // Currently employed (not resigned or let go).
 export const isWorking = (p: Provider) => (p.employment ?? "active") === "active";
-// Employed AND switched on for the public site and new bookings.
+// Employed AND switched on for new bookings.
 export const isBookable = (p: Provider) => isWorking(p) && p.active;
+// Vetted by the office. Nobody is advertised as approved without this.
+export const isVerified = (p: Provider) => p.verification?.status === "verified";
+// What the public site may show: bookable AND verified.
+export const isListed = (p: Provider) => isBookable(p) && isVerified(p);
+// The checks the office can tick when it vets a pro. The public profile shows only the ones that were actually ticked.
+export const VETTING_CHECKS = ["Identity confirmed", "Qualifications sighted", "References contacted", "Certificate of good conduct"] as const;
 
 export function availability(providerId: string, orders: WorkOrder[]) {
   const now = new Date();

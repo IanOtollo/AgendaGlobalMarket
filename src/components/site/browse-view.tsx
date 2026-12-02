@@ -1,4 +1,5 @@
 "use client";
+import { Select } from "@/components/ui/select";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MapPin, MessageCircle, SlidersHorizontal, X } from "lucide-react";
@@ -47,7 +48,6 @@ export function BrowseView({ category, areaLock }: { category?: string; areaLock
   const radiusParam = Number(sp.get("radius")) || 0;
   const ratingMin = Number(sp.get("rating")) || 0;
   const avail = sp.get("avail") ?? "";
-  const lang = sp.get("lang") ?? "";
   const q = sp.get("q") ?? "";
   const [pMin, pMax] = (sp.get("price") ?? "").split("-").map(Number);
 
@@ -70,7 +70,6 @@ export function BrowseView({ category, areaLock }: { category?: string; areaLock
     const ps = base.map((p) => p.fromPrice).filter((n): n is number => typeof n === "number");
     return ps.length ? { min: Math.min(...ps), max: Math.max(...ps) } : null;
   }, [base]);
-  const languages = useMemo(() => [...new Set(base.flatMap((p) => p.languages ?? []))].sort(), [base]);
   const [priceDraft, setPriceDraft] = useState<[number, number] | null>(null);
   const priceDebounced = useDebounced(priceDraft, 250);
   useEffect(() => {
@@ -97,14 +96,13 @@ export function BrowseView({ category, areaLock }: { category?: string; areaLock
         (!radiusParam || km == null || km <= radiusParam) &&
         (!ratingMin || (p.rating.count > 0 && p.rating.avg >= ratingMin)) &&
         (!avail || (avail === "today" ? p.availability === "today" : p.availability === "today" || p.availability === "week")) &&
-        (!lang || p.languages?.includes(lang)) &&
         (!sp.get("price") || (p.fromPrice != null && p.fromPrice >= priceLo && p.fromPrice <= priceHi)));
     const top = (a: PublicPro, b: PublicPro) => b.rating.avg - a.rating.avg || b.rating.count - a.rating.count || b.years - a.years;
     return list.sort((a, b) =>
       sort === "nearest" && a.km != null && b.km != null ? a.km - b.km :
       sort === "price" ? (a.p.fromPrice ?? Infinity) - (b.p.fromPrice ?? Infinity) :
       sort === "experience" ? b.p.years - a.p.years : top(a.p, b.p));
-  }, [base, ref, q, radiusParam, ratingMin, avail, lang, sp, priceLo, priceHi, sort]);
+  }, [base, ref, q, radiusParam, ratingMin, avail, sp, priceLo, priceHi, sort]);
 
   useEffect(() => setShown(PAGE), [rows.length, sort, category]);
   useEffect(() => {
@@ -121,9 +119,8 @@ export function BrowseView({ category, areaLock }: { category?: string; areaLock
   if (ratingMin) activeChips.push({ label: `${ratingMin}+ rating`, clear: { rating: null } });
   if (avail) activeChips.push({ label: avail === "today" ? "Available today" : "Available this week", clear: { avail: null } });
   if (sp.get("price")) activeChips.push({ label: `${kes(priceLo)} to ${kes(priceHi)}`, clear: { price: null } });
-  if (lang) activeChips.push({ label: lang, clear: { lang: null } });
   if (q) activeChips.push({ label: `“${q}”`, clear: { q: null } });
-  const clearAll = () => update({ area: areaLock ? null : null, radius: null, rating: null, avail: null, price: null, lang: null, q: null });
+  const clearAll = () => update({ area: areaLock ? null : null, radius: null, rating: null, avail: null, price: null, q: null });
 
   const trade = category ? category.toLowerCase() : "professional";
   const heading = `${rows.length} ${rows.length === 1 ? trade : trade === "professional" ? "professionals" : `${trade} pros`}${refName ? ` near ${refName}` : " in Nairobi"}`;
@@ -136,10 +133,10 @@ export function BrowseView({ category, areaLock }: { category?: string; areaLock
         <fieldset>
           <legend className="text-[15px] font-semibold">Area</legend>
           <label className="sr-only" htmlFor="area-select">Area</label>
-          <select id="area-select" value={areaSlug} onChange={(e) => update({ area: e.target.value || null })} className="mt-2 h-11 w-full rounded-lg border border-border-strong bg-card px-3 text-[15px]">
+          <Select id="area-select" value={areaSlug} onChange={(e) => update({ area: e.target.value || null })} className="mt-2 h-11 w-full rounded-lg border border-border-strong bg-card px-3 text-[15px]">
             <option value="">{loc.hasLocation && loc.area ? `Near ${loc.area.name} (my location)` : "All of Nairobi"}</option>
             {AREA_LIST.map((a) => <option key={a.slug} value={a.slug}>{a.name}</option>)}
-          </select>
+          </Select>
         </fieldset>
       )}
       <fieldset>
@@ -179,24 +176,15 @@ export function BrowseView({ category, areaLock }: { category?: string; areaLock
           <Chip selected={avail === "week"} onClick={() => update({ avail: "week" })}>This week</Chip>
         </div>
       </fieldset>
-      {languages.length > 0 && (
-        <fieldset>
-          <legend className="text-[15px] font-semibold">Language</legend>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <Chip selected={!lang} onClick={() => update({ lang: null })}>Any</Chip>
-            {languages.map((l) => <Chip key={l} selected={lang === l} onClick={() => update({ lang: l })}>{l}</Chip>)}
-          </div>
-        </fieldset>
-      )}
     </div>
   );
 
   const sortSelect = (
     <label className="flex items-center gap-2 text-[15px]">
       <span className="text-muted-foreground">Sort</span>
-      <select value={sort} onChange={(e) => update({ sort: e.target.value })} className="h-11 rounded-lg border border-border-strong bg-card px-3 text-[15px] font-medium">
+      <Select value={sort} onChange={(e) => update({ sort: e.target.value })} className="h-11 rounded-lg border border-border-strong bg-card px-3 text-[15px] font-medium">
         {SORTS.map((s) => <option key={s.value} value={s.value} disabled={s.value === "nearest" && !ref}>{s.label}</option>)}
-      </select>
+      </Select>
     </label>
   );
 

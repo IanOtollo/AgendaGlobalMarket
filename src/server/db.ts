@@ -6,7 +6,7 @@ import { BRAND } from "@/lib/config";
 import { AREA_BY_NAME, registerAreas } from "@/lib/areas";
 import { uniqueSlug } from "@/lib/slug";
 import { uid } from "@/lib/utils";
-import type { DB } from "@/lib/types";
+import type { DB, Request } from "@/lib/types";
 
 // The one shared copy of the data. Backed by Convex when CONVEX_URL and APP_SECRET are set, otherwise by data/db.json
 // (local development). Only the admin session may read or write it directly; the public site is served from the
@@ -180,6 +180,30 @@ export async function addContactRequest(r: { name: string; phone: string; email?
   if (db.requests.filter((x) => x.status === "new").length >= MAX_WAITING_REQUESTS) return "unavailable";
   const request = { id: uid("r"), ...r, status: "new" as const, createdAt: new Date().toISOString() };
   await applyChanges({ upserts: [{ coll: "requests", rid: request.id, data: request }] }, "public-contact");
+  return "ok";
+}
+
+// Public request from the quote, booking, corporate and join-us forms. Same safety as the contact form: it can only add one new
+// request (never read or change anything), every field is copied by name, and waiting requests are capped.
+export type PublicRequestInput = Pick<Request, "name" | "phone" | "address" | "category" | "description" | "kind"> &
+  Partial<Pick<Request, "email" | "photos" | "preferredDate" | "preferredTime" | "organisation" | "propertyType" | "sites" | "years" | "qualifications">>;
+export async function addPublicRequest(r: PublicRequestInput): Promise<"ok" | "unavailable"> {
+  const db = await getDb();
+  if (db.requests.filter((x) => x.status === "new").length >= MAX_WAITING_REQUESTS) return "unavailable";
+  const request: Request = {
+    id: uid("r"), name: r.name, phone: r.phone, address: r.address, category: r.category, description: r.description, kind: r.kind,
+    status: "new", createdAt: new Date().toISOString(),
+  };
+  if (r.email) request.email = r.email;
+  if (r.photos?.length) request.photos = r.photos.slice(0, 3);
+  if (r.preferredDate) request.preferredDate = r.preferredDate;
+  if (r.preferredTime) request.preferredTime = r.preferredTime;
+  if (r.organisation) request.organisation = r.organisation;
+  if (r.propertyType) request.propertyType = r.propertyType;
+  if (r.sites) request.sites = r.sites;
+  if (typeof r.years === "number") request.years = r.years;
+  if (r.qualifications) request.qualifications = r.qualifications;
+  await applyChanges({ upserts: [{ coll: "requests", rid: request.id, data: request }] }, "public-request");
   return "ok";
 }
 

@@ -2,7 +2,7 @@ import { getPublicDb, type PublicSource } from "./db";
 import { AREA_BY_NAME } from "@/lib/areas";
 import { ratingOf } from "@/lib/rating";
 import { slugify } from "@/lib/slug";
-import { isBookable } from "@/lib/team";
+import { VETTING_CHECKS, isListed } from "@/lib/team";
 import { tradesOf } from "@/lib/trades";
 import type { PublicPro, PublicSettings } from "@/lib/types";
 
@@ -13,7 +13,8 @@ export async function getPublicPros(): Promise<PublicPro[]> {
 }
 
 export function publicProsOf(db: PublicSource): PublicPro[] {
-  return db.providers.filter(isBookable).map((p) => {
+  // Listed = working, switched on AND verified by the office. Nobody unverified is ever advertised.
+  return db.providers.filter(isListed).map((p) => {
     const area = AREA_BY_NAME[p.area];
     const pro: PublicPro = {
       ref: p.id,
@@ -26,6 +27,8 @@ export function publicProsOf(db: PublicSource): PublicPro[] {
       lat: p.pin ? Math.round(p.pin.lat * 100) / 100 : area?.lat ?? p.lat,
       lng: p.pin ? Math.round(p.pin.lng * 100) / 100 : area?.lng ?? p.lng,
       years: p.years,
+      // What the office confirmed, in the office's own fixed wording (anything else is dropped).
+      verified: { ...(p.verification?.on ? { on: p.verification.on } : {}), checks: VETTING_CHECKS.filter((c) => p.verification?.checks?.includes(c)) },
       qualifications: [...p.qualifications],
       rating: { ...ratingOf(db.ratings, p.id), dist: [1, 2, 3, 4, 5].map((n) => db.ratings.filter((r) => r.providerId === p.id && r.stars === n).length) },
       // Review text and month only: never the customer, the job or the date of the visit.
@@ -37,7 +40,6 @@ export function publicProsOf(db: PublicSource): PublicPro[] {
     if (p.gallery?.length) pro.gallery = [...p.gallery];
     if (typeof p.fromPrice === "number") pro.fromPrice = p.fromPrice;
     if (p.availability) pro.availability = p.availability;
-    if (p.languages?.length) pro.languages = [...p.languages];
     if (typeof p.serviceRadiusKm === "number") pro.serviceRadiusKm = p.serviceRadiusKm;
     return pro;
   });

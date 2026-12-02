@@ -27,7 +27,7 @@ export function ProShell({ name, trade, business, slug, children }: { name: stri
   return (
     <div className="min-h-screen bg-muted/70 lg:flex">
       {/* Desktop sidebar */}
-      <aside className="hidden bg-primary text-primary-foreground lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col">
+      <aside className="on-dark hidden bg-primary text-primary-foreground lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col">
         <div className="flex items-center gap-3 px-5 py-6">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/logo-mark-dark.png" alt="" width={240} height={259} className="h-11 w-auto" />
@@ -56,7 +56,7 @@ export function ProShell({ name, trade, business, slug, children }: { name: stri
 
       <div className="min-w-0 flex-1">
         {/* Phone and tablet top bar */}
-        <header className="bg-primary text-primary-foreground lg:hidden">
+        <header className="on-dark bg-primary text-primary-foreground lg:hidden">
           <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/logo-mark-dark.png" alt="" width={240} height={259} className="h-10 w-auto" />

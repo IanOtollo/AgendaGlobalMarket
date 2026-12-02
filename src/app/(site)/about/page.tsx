@@ -5,7 +5,7 @@ import { BRAND } from "@/lib/config";
 import { SITE } from "@/lib/site";
 import { getPublicSettings } from "@/server/public";
 
-export const metadata: Metadata = { title: "About us", description: `${BRAND.name} provides home, office and building care in Nairobi, booked through one office.`, alternates: { canonical: "/about" } };
+export const metadata: Metadata = { title: "About us", description: `${BRAND.name} is a property care management platform in Nairobi: verified professionals, coordinated by one accountable office.`, alternates: { canonical: "/about" } };
 export const revalidate = 30; // rebuilt in the background at most this often, so traffic is served from cache
 
 export default async function Page() {

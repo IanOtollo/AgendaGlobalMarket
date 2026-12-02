@@ -6,11 +6,14 @@ Next.js 14 (App Router) · TypeScript · Tailwind 3.4 · Framer Motion · lucide
 - Follow `docs/ui-spec.md` for all public-site UI work. Tokens: `docs/design-system.md`. Audit and open decisions: `docs/ui-audit.md`.
 - Work **one phase at a time** (spec section 15). After each phase: run the app, screenshot at 390 px and 1440 px, review against the spec, fix gaps, then report and wait for approval.
 - These project rules override the global frontend defaults where they differ:
-  - Color: the existing navy `#101F42` / yellow `#FFC105` palette only. No new hues or gradients. Yellow is a fill with navy text, never text or a thin line on white.
+  - Color: the client's navy `#101F42` / yellow `#FFC105` palette on a white background (his brief: "retain the navy/yellow colour combination"). No new hues or gradients. Yellow is a fill with navy text, never text or a thin line on white. The public site is always light (no dark theme).
   - Fonts must be self-hosted (the dev server cannot reliably download Google Fonts).
   - Never invent business facts (counts, ratings, guarantees, payment methods, hours). Compute from data or leave out.
 - Product rules: field professionals sign in at `/login` and use `/pro/<their-name>` (their dashboard, work orders, charges and profile); customers contact the **single admin number** (call or WhatsApp). Individual pro phone numbers are never shown publicly. Customers have no accounts; there are no online payments.
 - Public pages must not receive private data (worker or customer phones, work orders, payments).
+- Positioning (client brief, see `docs/proposal-property-care-platform.md`): a managed **Property Care Management Platform**, never a directory. The home page leads with the request (hero panel, `/request-a-quote`), not with people; pros appear only as "our verified network" that the office assigns. Never add a way to contact or negotiate with a pro directly.
+- **Verification.** Only pros with `verification.status === "verified"` are public (`isListed` in `src/lib/team.ts`, used by `src/server/public.ts`). The admin vets and verifies in the worker drawer (`verification-panel.tsx`); the public profile shows exactly the checks ticked. New workers start as pending.
+- 14 services live in `DEFAULT_TRADES` (`src/lib/trades.ts`) with page content in `src/content/services.ts`. Public forms (quote, booking, corporate, pro application) post to `POST /api/request` (same-origin, honeypot, time trap, database rate limits, photo type sniffing, max 3 photos); each becomes a `Request` with a `kind` in the admin Requests inbox.
 
 ## Security model (Phase 0.5)
 - The public site is rendered from `src/server/public.ts` only (a field-by-field whitelist). Never spread a provider object into a public payload.

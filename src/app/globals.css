@@ -4,7 +4,7 @@
 
 /* ------------------------------------------------------------------------------------------------
    Tokens. Values are HSL triplets so Tailwind opacity utilities work (hsl(var(--x) / .5)).
-   Palette = the existing brand only: navy, yellow and the cool neutrals. Roles: see docs/design-system.md.
+   Palette = the client's brand: navy, yellow, white and the cool neutrals. Roles: see docs/design-system.md. Roles: see docs/design-system.md.
    ---------------------------------------------------------------------------------------------- */
 :root {
   /* Admin palette (unchanged) */
@@ -35,33 +35,17 @@
 
 /* Public site: roles --bg, --surface, --surface-muted, --border, --text, --text-muted, --accent (yellow), --ink (navy). */
 :root:has(.site), .site {
-  --background: 222 25% 98.5%;     /* --bg: navy tint (#FAFBFC) */
+  --background: 0 0% 100%;         /* --bg: white */
   --foreground: 222 47% 11%;       /* --text */
   --card: 0 0% 100%;               /* --surface */
-  --primary: 222 62% 16%;          /* --ink: text, links, active states, focus */
+  --primary: 222 62% 16%;          /* --ink: navy. text, links, active states, focus */
   --primary-foreground: 0 0% 98%;
   --muted: 220 16% 96%;            /* --surface-muted */
   --muted-foreground: 220 10% 38%; /* --text-muted */
   --border: 220 14% 88%;           /* decorative hairlines only */
 }
 
-/* Dark mode follows the system setting, built from the same palette. */
-@media (prefers-color-scheme: dark) {
-  :root:has(.site), .site {
-    --background: 222 47% 7%;
-    --foreground: 0 0% 98%;
-    --card: 222 47% 11%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 222 47% 11%;
-    --muted: 222 35% 15%;
-    --muted-foreground: 220 10% 68%;
-    --border: 222 25% 20%;
-    --ring: 0 0% 98%;
-    --success-text: 152 60% 52%;
-    --warning-text: 32 95% 58%;
-    color-scheme: dark;
-  }
-}
+/* The public site is always light: white surfaces, navy and yellow. (No dark theme, so it looks the same on every device.) */
 
 .site ::selection { background: hsl(var(--brand)); color: hsl(var(--on-accent)); }
 
@@ -103,7 +87,3 @@ h1, h2, h3 { @apply tracking-tight leading-tight; }
 
 /* The logo comes in two transparent versions: original colours for light surfaces, and navy turned white for dark ones. */
 .logo-on-dark { display: none; }
-@media (prefers-color-scheme: dark) {
-  .site .logo-on-light { display: none; }
-  .site .logo-on-dark { display: block; }
-}

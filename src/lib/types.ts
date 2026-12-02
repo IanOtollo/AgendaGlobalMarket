@@ -1,3 +1,6 @@
+// Vetting record. Only a pro whose status is "verified" is ever shown on the public site. `checks` lists what the office actually
+// confirmed (see VETTING_CHECKS in team.ts); the public profile shows exactly those, nothing more.
+export type Verification = { status: "pending" | "verified" | "suspended"; on?: string; checks?: string[]; note?: string };
 export type Provider = {
   id: string; name: string; category: string; qualifications: string[]; years: number;
   bio: string; area: string; lat: number; lng: number;
@@ -10,7 +13,8 @@ export type Provider = {
   sessionsValidFrom?: string; // every sign-in older than this is dead (set when the password is reset or changed, or the login is switched off)
   loginId?: string; // the pro's sign-in name (email or phone), set by the admin. Private: the password hash is kept apart and is never in this record.
   slug?: string; photo?: string; gallery?: string[]; fromPrice?: number;
-  availability?: "today" | "week" | "booked"; languages?: string[]; serviceRadiusKm?: number;
+  verification?: Verification; // absent = not vetted yet = never advertised
+  availability?: "today" | "week" | "booked"; serviceRadiusKm?: number;
 };
 
 // What the public website is allowed to know about a professional. Built by a strict whitelist in
@@ -19,15 +23,23 @@ export type PublicPro = {
   ref: string; slug: string; name: string; category: string; area: string; areaSlug: string;
   lat: number; lng: number; // the base area's centre, or the admin's pin rounded to about 1 km. Never a precise location
   years: number; qualifications: string[]; rating: { avg: number; count: number; dist: number[] }; // dist = how many 1 to 5 star ratings
-  photo?: string; gallery?: string[]; fromPrice?: number; availability?: "today" | "week" | "booked"; languages?: string[]; serviceRadiusKm?: number;
+  photo?: string; gallery?: string[]; fromPrice?: number; availability?: "today" | "week" | "booked"; serviceRadiusKm?: number;
   bio?: string;
+  verified: { on?: string; checks: string[] }; // every pro on the public site is verified; this says what was confirmed
   reviews: { stars: number; comment: string; month: string }[]; // comments only, no customer names
 };
 export type PublicSettings = { businessName: string; adminPhone: string; trades: Trade[]; areas: ServiceArea[] };
 export type Customer = { id: string; name: string; phone: string; address: string };
+// Where a request came from: a plain enquiry, a quotation request, an appointment booking, a corporate enquiry, or a pro applying to join.
+export type RequestKind = "enquiry" | "quote" | "booking" | "corporate" | "application";
 export type Request = {
   id: string; name: string; phone: string; email?: string; address: string; category: string;
   description: string; providerId?: string; status: "new" | "converted" | "dismissed"; createdAt: string;
+  kind?: RequestKind;
+  photos?: string[]; // /api/photo/... urls the customer attached (at most 3)
+  preferredDate?: string; preferredTime?: string; // appointment wish, "YYYY-MM-DD" and "HH:MM"
+  organisation?: string; propertyType?: string; sites?: string; // corporate enquiries
+  years?: number; qualifications?: string; // pro applications
 };
 export type WOStatus = "new" | "scheduled" | "in_progress" | "completed" | "cancelled";
 export type Priority = "low" | "normal" | "urgent";

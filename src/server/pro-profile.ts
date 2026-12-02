@@ -1,13 +1,12 @@
 import { applyChanges, getDb } from "./db";
 import { isWorking } from "@/lib/team";
-import { LANGUAGES } from "@/lib/languages";
 import type { Provider } from "@/lib/types";
 
 // A pro's own profile: what they can see about themselves (rating, reviews, stats) and the short list of things they may change.
 // Everything is copied field by field. Name, trade, years, qualifications, area, prices and the listing switch stay with the office.
 
 export type ProProfile = {
-  name: string; category: string; slug: string; photo?: string; bio: string; years: number; area: string; languages: string[]; qualifications: string[];
+  name: string; category: string; slug: string; photo?: string; bio: string; years: number; area: string; qualifications: string[];
   availability?: "today" | "week" | "booked"; serviceRadiusKm?: number; fromPrice?: number; phone: string; email: string; joinedOn?: string; listed: boolean;
   rating: { avg: number; count: number; dist: number[] }; reviews: { stars: number; comment: string; month: string; job: string }[];
   stats: { completed: number; active: number };
@@ -28,7 +27,7 @@ export async function proProfile(pid: string): Promise<ProProfile | null> {
   const jobs = db.workOrders.filter((w) => w.providerId === pid);
   return {
     name: me.name, category: me.category, slug: me.slug || me.id, photo: me.photo, bio: me.bio ?? "", years: me.years, area: me.area,
-    languages: me.languages ?? [], qualifications: [...me.qualifications], availability: me.availability, serviceRadiusKm: me.serviceRadiusKm, fromPrice: me.fromPrice,
+    qualifications: [...me.qualifications], availability: me.availability, serviceRadiusKm: me.serviceRadiusKm, fromPrice: me.fromPrice,
     phone: me.phone, email: me.email ?? "", joinedOn: me.joinedOn, listed: me.active,
     rating: { count: mine.length, avg: mine.length ? mine.reduce((s, r) => s + r.stars, 0) / mine.length : 0, dist: [1, 2, 3, 4, 5].map((n) => mine.filter((r) => r.stars === n).length) },
     // Stars, comment, month and the job title. Never the customer, the date of the visit or the amount.
@@ -43,11 +42,6 @@ export async function proEditProfile(pid: string, body: Record<string, unknown>)
   if (!ctx) return { error: "Unauthorized", status: 401 };
   const next: Provider = { ...ctx.me };
   if (body.bio !== undefined) next.bio = clean(body.bio, 600);
-  if (body.languages !== undefined) {
-    const l = body.languages;
-    if (!Array.isArray(l) || l.length > 8 || l.some((x) => !(LANGUAGES as readonly string[]).includes(x as string))) return { error: "Pick languages from the list", status: 400 };
-    next.languages = [...new Set(l as string[])];
-  }
   if (body.availability !== undefined) {
     if (!["today", "week", "booked"].includes(body.availability as string)) return { error: "Invalid availability", status: 400 };
     next.availability = body.availability as Provider["availability"];

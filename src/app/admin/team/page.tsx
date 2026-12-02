@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Plus, Search } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { availability, isWorking } from "@/lib/team";
+import { availability, isVerified, isWorking } from "@/lib/team";
 import { ratingOf } from "@/lib/rating";
 import { tradesOf } from "@/lib/trades";
 import { cn, fmtDate } from "@/lib/utils";
@@ -18,13 +18,14 @@ export default function Team() {
   const CATEGORIES = tradesOf(settings).map((t) => t.name);
   const [trade, setTrade] = useState("All");
   const [q, setQ] = useState("");
+  const [ver, setVer] = useState<"all" | "pending" | "verified">("all");
   const [adding, setAdding] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
 
   const t = q.trim().toLowerCase();
   // One list: current staff first, anyone who has left sits at the bottom.
   const rows = providers
-    .filter((p) => (trade === "All" || p.category === trade) && (!t || [p.name, p.phone, p.area, p.category].some((s) => s?.toLowerCase().includes(t))))
+    .filter((p) => (trade === "All" || p.category === trade) && (ver === "all" || (ver === "verified" ? isVerified(p) : isWorking(p) && !isVerified(p))) && (!t || [p.name, p.phone, p.area, p.category].some((s) => s?.toLowerCase().includes(t))))
     .sort((a, b) => Number(!isWorking(a)) - Number(!isWorking(b)) || a.name.localeCompare(b.name));
 
   const info = (p: (typeof providers)[number]) => {
@@ -52,13 +53,16 @@ export default function Team() {
         <Select value={trade} onChange={(e) => setTrade(e.target.value)} aria-label="Filter by trade" className="w-44 bg-card">
           <option>All</option>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}
         </Select>
+        <Select value={ver} onChange={(e) => setVer(e.target.value as typeof ver)} aria-label="Filter by verification" className="w-52 bg-card">
+          <option value="all">All verification</option><option value="pending">Awaiting verification ({providers.filter((p) => isWorking(p) && !isVerified(p)).length})</option><option value="verified">Verified</option>
+        </Select>
       </div>
 
       {/* Desktop: table */}
       <div className="hidden overflow-hidden rounded-lg border border-border bg-card md:block">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground">
-            <tr>{["Name", "Trade", "Phone", "Area", "Experience", "Rating", "Status"].map((h) => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr>
+            <tr>{["Name", "Trade", "Phone", "Area", "Experience", "Rating", "Verification", "Status"].map((h) => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-border">
             {rows.map((p) => {
@@ -71,6 +75,7 @@ export default function Team() {
                   <td className="px-4 py-3">{p.area}</td>
                   <td className="px-4 py-3">{p.years} yrs</td>
                   <td className="px-4 py-3">{i.rating}</td>
+                  <td className="px-4 py-3">{i.working ? <span className={cn("text-xs font-semibold", isVerified(p) ? "text-success-text" : "text-warning-text")}>{isVerified(p) ? "Verified" : p.verification?.status === "suspended" ? "Suspended" : "Awaiting"}</span> : "—"}</td>
                   <td className="px-4 py-3">
                     <span className="inline-flex items-center gap-2">
                       {i.av && <span className={cn("h-2 w-2 rounded-full", i.av.busy ? "bg-warning" : "bg-success")} aria-hidden />}
@@ -80,7 +85,7 @@ export default function Team() {
                 </tr>
               );
             })}
-            {!rows.length && <tr><td colSpan={7} className="px-4 py-14 text-center text-muted-foreground">No workers match.</td></tr>}
+            {!rows.length && <tr><td colSpan={8} className="px-4 py-14 text-center text-muted-foreground">No workers match.</td></tr>}
           </tbody>
         </table>
       </div>
@@ -96,7 +101,7 @@ export default function Team() {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{p.name}</span>
                   <span className="block truncate text-sm text-muted-foreground">{p.category} · {p.area}</span>
-                  <span className="block truncate text-xs text-muted-foreground">{i.status}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{i.status}{i.working && !isVerified(p) ? " · Awaiting verification" : ""}</span>
                 </span>
                 <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{i.rating}</span>
               </button>

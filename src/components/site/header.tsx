@@ -98,7 +98,7 @@ export function SiteHeader() {
                         return (
                           <Link key={c.slug} href={`/services/${c.slug}`} className="flex gap-3 rounded-lg p-3 hover:bg-muted">
                             <Icon className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.5} aria-hidden />
-                            <span><span className="block text-[15px] font-semibold">{c.name}</span><span className="block text-small text-muted-foreground">{counts[c.name]} {counts[c.name] === 1 ? "professional" : "professionals"}</span></span>
+                            <span><span className="block text-[15px] font-semibold">{c.name}</span><span className="block text-small text-muted-foreground">{counts[c.name]} verified {counts[c.name] === 1 ? "professional" : "professionals"}</span></span>
                           </Link>
                         );
                       })}
@@ -117,6 +117,7 @@ export function SiteHeader() {
                 </div>
               )}
             </div>
+            <Link href="/corporate" className={navLink}>Corporate</Link>
             <Link href="/how-it-works" className={navLink}>How it works</Link>
             <Link href="/become-a-pro" className={navLink}>For pros</Link>
           </nav>
@@ -126,7 +127,7 @@ export function SiteHeader() {
               <SearchBox variant="compact" />
             </div>
             <LocationChip />
-            <ButtonLink href="/services" variant="primary" className="hidden lg:inline-flex">Book a pro</ButtonLink>
+            <ButtonLink href="/request-a-quote" variant="accent" className="hidden lg:inline-flex">Request a quote</ButtonLink>
             <button onClick={() => setMenu(true)} aria-label="Open menu" className="flex h-11 w-11 items-center justify-center rounded-lg border border-border-strong lg:hidden"><Menu className="h-5 w-5" /></button>
           </div>
         </Container>
@@ -142,7 +143,7 @@ export function SiteHeader() {
               <li><Link href="/services" className="flex min-h-12 items-center border-b border-border text-base font-semibold">All services</Link></li>
             </ul>
             <ul className="mt-4">
-              {[["How it works", "/how-it-works"], ["For pros", "/become-a-pro"], ["Trust and safety", "/trust-and-safety"], ["About", "/about"], ["Contact", "/contact"], ["FAQ", "/help"]].map(([l, h]) => (
+              {[["Request a quote", "/request-a-quote"], ["Corporate & property management", "/corporate"], ["How it works", "/how-it-works"], ["For pros", "/become-a-pro"], ["Trust and safety", "/trust-and-safety"], ["About", "/about"], ["Contact", "/contact"], ["FAQ", "/help"]].map(([l, h]) => (
                 <li key={h}><Link href={h} className="flex min-h-12 items-center border-b border-border text-base">{l}</Link></li>
               ))}
             </ul>

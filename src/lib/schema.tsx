@@ -33,7 +33,6 @@ export const faqLd = (items: { q: string; a: string }[]) => ({
 export const proLd = (p: PublicPro) => ({
   "@context": "https://schema.org", "@type": "Service", name: `${p.category} by ${p.name}`, serviceType: p.category,
   url: abs(`/pros/${p.slug}`), areaServed: { "@type": "Place", name: `${p.area}, Nairobi` },
-  provider: { "@type": "Person", name: p.name, jobTitle: p.category, ...(p.bio ? { description: p.bio } : {}), ...(p.languages?.length ? { knowsLanguage: p.languages } : {}) },
+  provider: { "@type": "Person", name: p.name, jobTitle: p.category, ...(p.bio ? { description: p.bio } : {}) },
   ...(p.rating.count > 0 ? { aggregateRating: { "@type": "AggregateRating", ratingValue: Number(p.rating.avg.toFixed(1)), reviewCount: p.rating.count, bestRating: 5, worstRating: 1 } } : {}),
-  ...(p.fromPrice != null ? { offers: { "@type": "Offer", priceCurrency: "KES", price: p.fromPrice, priceSpecification: { "@type": "PriceSpecification", priceCurrency: "KES", minPrice: p.fromPrice } } } : {}),
 });
