@@ -45,15 +45,16 @@ export async function POST(req: Request) {
   if (wait > 0) return fail("Too many attempts. Try again in a few minutes.", 429, { "Retry-After": String(wait) });
 
   // Pro sign-in (also works in open mode, so pros can sign in while the admin area is still open).
-  if (sessionsReady) {
-    const id = normalizeLoginId(raw);
-    const pro = id ? (await getDb()).providers.find((p) => p.loginId && normalizeLoginId(p.loginId) === id) : undefined;
-    if (pro) {
-      const ok = verifyPassword(password, (await getCred(pro.id)) || DUMMY);
-      if (!ok || !isWorking(pro)) { await loginFailed(ip, raw); return fail(WRONG, 401); }
-      await loginSucceeded(raw);
-      return withSession("pro", `pro:${pro.id}`, secret!, { role: "pro", pid: pro.id, slug: pro.slug || pro.id });
-    }
+  // A name that belongs to a pro is NEVER treated as an admin attempt, in open mode or not. If the server cannot make sessions
+  // (SESSION_SECRET missing or too short) we say so, instead of letting the request fall through to the open admin.
+  const id = normalizeLoginId(raw);
+  const pro = id ? (await getDb()).providers.find((p) => p.loginId && normalizeLoginId(p.loginId) === id) : undefined;
+  if (pro) {
+    if (!sessionsReady) return fail("Sign-in is not set up on this server yet. Please tell the office.", 503);
+    const ok = verifyPassword(password, (await getCred(pro.id)) || DUMMY);
+    if (!ok || !isWorking(pro)) { await loginFailed(ip, raw); return fail(WRONG, 401); }
+    await loginSucceeded(raw);
+    return withSession("pro", `pro:${pro.id}`, secret!, { role: "pro", pid: pro.id, slug: pro.slug || pro.id });
   }
 
   // Admin sign-in.
