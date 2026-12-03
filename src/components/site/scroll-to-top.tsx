@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { usePathname } from "next/navigation";
 import { ArrowUp } from "lucide-react";
 
 const SHOW_AFTER = 480; // px scrolled before the button appears
@@ -11,6 +12,8 @@ const RING = 2 * Math.PI * 21; // circumference of the progress ring
  * sits clear of the phone booking bar, and scrolls instantly when the visitor prefers reduced motion.
  */
 export function ScrollToTop() {
+  // A professional's page has a bar fixed to the bottom on phones, so the arrow rides above it there; everywhere else it sits low.
+  const onProPage = (usePathname() ?? "").startsWith("/pros/");
   const reduce = useReducedMotion();
   const [shown, setShown] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -43,7 +46,7 @@ export function ScrollToTop() {
           whileHover={reduce ? undefined : { y: -3 }}
           whileTap={reduce ? undefined : { scale: 0.94 }}
           transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="group fixed bottom-24 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-on-accent shadow-hover ring-1 ring-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:bottom-8 sm:right-8 print:hidden"
+          className={`group fixed ${onProPage ? "bottom-24" : "bottom-5"} right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-on-accent shadow-hover ring-1 ring-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:bottom-8 sm:right-8 print:hidden`}
         >
           <svg className="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 48 48" aria-hidden>
             <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" strokeOpacity="0.18" strokeWidth="3" />

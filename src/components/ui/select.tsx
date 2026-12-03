@@ -32,6 +32,8 @@ export function Select({ value, onChange, children, disabled, className, id, ...
   const btn = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
+  const openedAt = useRef(0);
+  const widthAtOpen = useRef(0);
 
   // What the list shows: everything, or only the options matching the search.
   const q = query.trim().toLowerCase();
@@ -47,6 +49,8 @@ export function Select({ value, onChange, children, disabled, className, id, ...
     setPos({ left, width, ...(up ? { bottom: window.innerHeight - r.top + 6 } : { top: r.bottom + 6 }) });
     setQuery("");
     setActive(Math.max(0, options.findIndex((o) => o.value === String(value ?? ""))));
+    openedAt.current = Date.now();
+    widthAtOpen.current = window.innerWidth;
     setOpen(true);
   };
   const closeList = () => { setOpen(false); setQuery(""); };
@@ -69,18 +73,38 @@ export function Select({ value, onChange, children, disabled, className, id, ...
   useEffect(() => {
     if (!open) return;
     const close = (e: Event) => {
-      if (e instanceof MouseEvent && (btn.current?.contains(e.target as Node) || box.current?.contains(e.target as Node))) return;
-      if (e.type === "scroll" && box.current?.contains(e.target as Node)) return;
-      closeList();
+      // Browsers fire scroll and resize events while a list is opening (and a phone does when it brings the chosen item into view).
+      if (Date.now() - openedAt.current < 500) return;
+      if (e.type === "mousedown" || e.type === "touchstart") {
+        if (btn.current?.contains(e.target as Node) || box.current?.contains(e.target as Node)) return;
+        closeList();
+      } else if (e.type === "resize") {
+        // The on-screen keyboard changes the height only. Close only when the width changes (rotating the phone, resizing a window).
+        if (window.innerWidth !== widthAtOpen.current) closeList();
+      } else if (e.type === "scroll") {
+        // Scrolling inside the list, or the page moving to show the search box while it is being typed in, must not close it.
+        if (box.current?.contains(e.target as Node) || document.activeElement === search.current) return;
+        closeList();
+      }
     };
     document.addEventListener("mousedown", close);
+    document.addEventListener("touchstart", close, { passive: true });
     window.addEventListener("resize", close);
     window.addEventListener("scroll", close, true);
-    return () => { document.removeEventListener("mousedown", close); window.removeEventListener("resize", close); window.removeEventListener("scroll", close, true); };
+    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("touchstart", close); window.removeEventListener("resize", close); window.removeEventListener("scroll", close, true); };
   }, [open]);
-  useEffect(() => { if (open) document.getElementById(`${uid}-${active}`)?.scrollIntoView({ block: "nearest" }); }, [active, open, uid]);
-  // With a search box, typing goes straight into it.
-  useEffect(() => { if (open && searchable) search.current?.focus(); }, [open, searchable]);
+  // Keep the highlighted item in view by scrolling only the list itself. (scrollIntoView also scrolls the page, which on a phone made the list close.)
+  useEffect(() => {
+    if (!open) return;
+    const li = document.getElementById(`${uid}-${active}`);
+    const ul = li?.parentElement;
+    if (!li || !ul) return;
+    const top = li.offsetTop, bottom = top + li.offsetHeight;
+    if (top < ul.scrollTop) ul.scrollTop = top;
+    else if (bottom > ul.scrollTop + ul.clientHeight) ul.scrollTop = bottom - ul.clientHeight;
+  }, [active, open, uid]);
+  // With a search box and a mouse, typing goes straight into it. On a touch screen the keyboard opens only when the person taps the box.
+  useEffect(() => { if (open && searchable && window.matchMedia("(pointer: fine)").matches) search.current?.focus(); }, [open, searchable]);
   // A new search starts at the top of the matches.
   useEffect(() => { if (open && q) setActive(Math.max(0, view.findIndex((o) => !o.disabled))); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -121,7 +145,7 @@ export function Select({ value, onChange, children, disabled, className, id, ...
                   className="w-full rounded-md bg-muted/60 py-2 pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:bg-muted" />
               </div>
             )}
-            <ul id={`${uid}-list`} role="listbox" className="max-h-60 overflow-y-auto p-1">
+            <ul id={`${uid}-list`} role="listbox" className="relative max-h-60 overflow-y-auto p-1">
               {view.map((o, i) => (
                 <li key={`${o.value}-${i}`} id={`${uid}-${i}`} role="option" aria-selected={o === current} aria-disabled={o.disabled}
                   onMouseEnter={() => !o.disabled && setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(o)}

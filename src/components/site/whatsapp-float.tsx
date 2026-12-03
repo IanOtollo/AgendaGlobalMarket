@@ -40,7 +40,7 @@ export function WhatsAppFloat({ phone = "" }: { phone?: string }) {
       onClick={() => track("whatsapp_clicked", { from: "floating" })}
       initial={false} animate={{ y: lifted ? 0 : 76 }} transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 28 }}
       whileHover={reduce ? undefined : { scale: 1.08 }} whileTap={reduce ? undefined : { scale: 0.94 }}
-      className={`fixed bottom-[10.75rem] right-4 sm:bottom-[6.75rem] sm:right-8 z-30 h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-hover ring-1 ring-black/10 print:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${path.startsWith("/pros/") ? "hidden lg:flex" : "flex"}`}
+      className={`fixed bottom-24 right-4 sm:bottom-[6.75rem] sm:right-8 z-30 h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-hover ring-1 ring-black/10 print:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${path.startsWith("/pros/") ? "hidden lg:flex" : "flex"}`}
     >
       <svg viewBox="0 0 24 24" className="h-8 w-8" fill="currentColor" aria-hidden><path d={GLYPH} /></svg>
     </motion.a>

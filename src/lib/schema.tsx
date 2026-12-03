@@ -1,7 +1,8 @@
 import { BRAND } from "./config";
+import { SITE_URL } from "./site-url";
 import type { PublicPro } from "./types";
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+export { SITE_URL };
 export const abs = (path: string) => `${SITE_URL}${path}`;
 
 /** Renders one JSON-LD block. `<` is escaped so content can never close the script tag. */

@@ -18,6 +18,8 @@ export default {
   // Several known Next.js 14 vulnerabilities (including remote code execution and cache poisoning) live in that endpoint.
   images: { unoptimized: true },
   poweredByHeader: false,
+  // Production builds strip every console.* call from our own code, so visitors' consoles stay empty.
+  compiler: process.env.NODE_ENV === "production" ? { removeConsole: true } : {},
   // Native/WASM image renderer used for share cards: keep it out of the bundle.
   // NEXT_DIST_DIR lets a production build run without touching the dev server's .next folder.
   distDir: process.env.NEXT_DIST_DIR || ".next",
