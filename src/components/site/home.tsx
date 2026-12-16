@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
@@ -9,6 +10,7 @@ import { digits } from "@/lib/utils";
 import { track } from "@/lib/analytics";
 import { ButtonLink } from "@/components/ds/button";
 import { Container, Highlight, Section } from "@/components/ds/primitives";
+import { COPY, DIVISIONS } from "@/content/divisions";
 import { ProCard, ProGrid } from "./pro-card";
 import { useSiteData, useSiteUi, useTrades } from "./providers";
 import { SearchBox } from "./search-box";
@@ -83,66 +85,56 @@ export function HomeHero() {
   );
 }
 
-/** The brand positioning, stated plainly: three promises, each backed by something the service actually does. */
+/** The client's own opening statement (About Us), word for word. */
 export function Positioning() {
-  const trades = useTrades();
-  const parts = [
-    ["One partner", "One office coordinates every job, so you never chase contractors or compare strangers."],
-    ["Every home and property need", `${trades.length} services, from plumbing and electrics to pest control, cleaning and moving, under one roof.`],
-    ["Professional service", "Verified professionals, a price agreed first, and a record of every job."],
-  ];
+  const a = COPY.about;
   return (
     <section className="on-dark bg-inverse py-16 text-inverse-foreground md:py-24" aria-labelledby="pos-h">
-      <Container>
-        <h2 id="pos-h" className="sr-only">One partner. Every home and property need. Professional service.</h2>
-        <Reveal as="ul" className="grid gap-10 md:grid-cols-3 md:gap-0 md:divide-x md:divide-inverse-foreground/15">
-          {parts.map(([t, d]) => (
-            <Item as="li" key={t} className="md:px-10 md:first:pl-0 md:last:pr-0">
-              <p className="text-3xl font-semibold uppercase leading-tight tracking-tight sm:text-4xl">{t}<span className="text-brand">.</span></p>
-              <p className="mt-4 max-w-[34ch] text-base leading-relaxed text-inverse-foreground/75">{d}</p>
-            </Item>
-          ))}
+      <Container className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+        <Reveal><Item><h2 id="pos-h" className="text-h1">{a.heading}</h2></Item></Reveal>
+        <Reveal className="space-y-5">
+          {a.paragraphs.map((t) => <Item key={t}><p className="max-w-[60ch] text-lg leading-relaxed text-inverse-foreground/80">{t}</p></Item>)}
+          <Item><p className="text-xl font-semibold text-brand">{a.closing}</p></Item>
         </Reveal>
       </Container>
     </section>
   );
 }
 
-/** Every service as a numbered index: formal, quick to scan, every row clickable. */
+/** The four service divisions, as the client wrote them. Each opens its own page and has its own enquiry. */
 export function ServicesGrid() {
-  const trades = useTrades();
-  const { pros } = useSiteData();
   return (
     <Section className="!pb-12 md:!pb-16" aria-labelledby="svc-h">
       <Container>
-        <Label n="01">Services</Label>
-        <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 id="svc-h" className="text-h2">Every home and property need, covered</h2>
-            <p className="mt-3 max-w-[56ch] text-lg text-muted-foreground">{trades.length} services, one office. Choose one to see what it covers and request a quotation.</p>
-          </div>
-          <Link href="/request-a-quote" className="inline-flex min-h-11 items-center gap-1.5 text-base font-semibold underline-offset-4 hover:underline">Not sure which? Request a quote <ArrowRight className="h-4 w-4" aria-hidden /></Link>
-        </div>
-        <ol className="mt-10 grid grid-cols-2 gap-x-4 border-t-2 border-foreground sm:gap-x-8 md:gap-x-14">
-          {trades.map((t, i) => {
-            const n = pros.filter((p) => p.category === t.name).length;
-            const Icon = iconOf(t.icon);
-            return (
-              <li key={t.slug} className="relative">
-                <Link href={`/services/${t.slug}`} onClick={() => track("category_selected", { trade: t.name, from: "home_index" })}
-                  className="group flex h-full flex-col gap-1.5 border-b border-border py-4 pr-7 transition-colors duration-150 hover:bg-muted sm:grid sm:grid-cols-[2.25rem_1fr_auto] sm:items-start sm:gap-x-4 sm:gap-y-0 sm:py-5 sm:pr-0 md:-mx-3 md:px-3">
-                  <span className="text-small font-semibold tabular-nums text-muted-foreground sm:pt-1">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="min-w-0">
-                    <span className="flex items-start gap-2 text-[15px] font-semibold leading-snug sm:items-center sm:text-lg"><Icon className="mt-0.5 hidden h-5 w-5 shrink-0 text-muted-foreground sm:mt-0 sm:block" strokeWidth={1.5} aria-hidden />{t.name}</span>
-                    <span className="mt-1 hidden max-w-[46ch] text-[15px] leading-relaxed text-muted-foreground sm:block">{t.blurb}</span>
-                    <span className="block text-small text-muted-foreground sm:mt-1.5">{n} verified {n === 1 ? "pro" : "pros"}<span className="hidden sm:inline"> in our network</span></span>
-                  </span>
-                  <ArrowUpRight className="absolute right-0 top-4 h-4 w-4 text-muted-foreground transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground sm:static sm:mt-1 sm:h-5 sm:w-5" aria-hidden />
+        <Label n="01">Our services</Label>
+        <h2 id="svc-h" className="mt-4 text-h2">Every home and property need</h2>
+        <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">{COPY.servicesIntro}</p>
+        <Reveal as="ul" className="mt-10 grid gap-6 md:grid-cols-2">
+          {DIVISIONS.map((d) => (
+            <Item as="li" key={d.slug} className="flex">
+              <article className="flex w-full flex-col overflow-hidden rounded-card border border-border bg-card">
+                <Link href={`/divisions/${d.slug}`} onClick={() => track("category_selected", { division: d.name, from: "home" })} className="group relative block aspect-[16/9] overflow-hidden bg-inverse">
+                  <Image src={d.image} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-500 ease-ui group-hover:scale-[1.03]" />
+                  <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-inverse/80 to-transparent" />
+                  <span className="absolute bottom-3 left-4 flex h-9 w-9 items-center justify-center rounded-full bg-brand text-base font-bold text-on-accent" aria-hidden>{d.letter}</span>
                 </Link>
-              </li>
-            );
-          })}
-        </ol>
+                <div className="flex flex-1 flex-col p-6 sm:p-8">
+                  <h3 className="text-h3"><Link href={`/divisions/${d.slug}`} className="hover:underline">{d.name}</Link></h3>
+                  <p className="mt-2 text-base font-medium text-muted-foreground">{d.tagline}</p>
+                  <ul className="mt-5 space-y-2 text-[15px]">
+                    {d.groups.flatMap((g) => (g.title ? [g.title.replace(/^\d\.\s*/, "")] : g.items.slice(0, 4))).map((t) => (
+                      <li key={t} className="flex gap-2.5"><span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />{t.replace(/\.$/, "")}</li>
+                    ))}
+                  </ul>
+                  <div className="mt-auto flex flex-wrap gap-3 pt-6">
+                    <ButtonLink href={`/divisions/${d.slug}`} variant="primary">View services <ArrowRight className="h-4 w-4" aria-hidden /></ButtonLink>
+                    <ButtonLink href={`/divisions/${d.slug}#request`} variant="accent">Request a quote</ButtonLink>
+                  </div>
+                </div>
+              </article>
+            </Item>
+          ))}
+        </Reveal>
       </Container>
     </Section>
   );
@@ -232,27 +224,46 @@ export function HomeResults() {
   );
 }
 
-/** Dark band. Only statements that are true of how the service works today; no figures. */
+/** Why choose us: the client's five points, word for word. */
 export function TrustBand() {
-  const points = [
-    [BadgeCheck, "Verified before listed", "The office vets every professional. Nobody appears on this site, or is sent to your property, until they have been verified."],
-    [FileText, "Quoted before work starts", "You get the price in advance. If the job needs more, you are told first."],
-    [Building2, "One accountable office", "One number, one point of contact. If something goes wrong, we are the ones who answer for it."],
-    [CalendarClock, "Scheduled without clashes", "Professionals are booked so that one person is never in two places at once."],
-    [Star, "Honest ratings", "Only customers whose job was completed can leave a rating."],
-  ] as const;
+  const w = COPY.why;
   return (
     <section className="on-dark bg-inverse py-16 text-inverse-foreground md:py-24" aria-labelledby="trust-h">
       <Container>
-        <p className="flex items-center gap-3 text-small font-semibold uppercase tracking-[0.16em] text-inverse-foreground/70"><span className="tabular-nums text-brand">05</span><span aria-hidden className="h-px w-8 bg-inverse-foreground/30" />Standards</p>
-        <h2 id="trust-h" className="mt-4 max-w-[22ch] text-h2">Standards you can hold us to</h2>
+        <p className="flex items-center gap-3 text-small font-semibold uppercase tracking-[0.16em] text-inverse-foreground/70"><span className="tabular-nums text-brand">03</span><span aria-hidden className="h-px w-8 bg-inverse-foreground/30" />{w.tagline}</p>
+        <h2 id="trust-h" className="mt-4 max-w-[26ch] text-h2">{w.heading}</h2>
+        <div className="mt-4 max-w-[64ch] space-y-2 text-lg text-inverse-foreground/75">{w.intro.map((t) => <p key={t}>{t}</p>)}</div>
         <Reveal as="ul" className="mt-12 grid gap-x-8 gap-y-10 border-t border-inverse-foreground/20 pt-10 sm:grid-cols-2 lg:grid-cols-5">
-          {points.map(([Icon, t, d]) => (
-            <Item as="li" key={t}><Icon className="h-7 w-7 text-brand" strokeWidth={1.5} aria-hidden /><h3 className="mt-4 text-lg font-semibold">{t}</h3><p className="mt-2 text-[15px] leading-relaxed text-inverse-foreground/75">{d}</p></Item>
+          {w.points.map(([t, d]) => (
+            <Item as="li" key={t}><BadgeCheck className="h-7 w-7 text-brand" strokeWidth={1.5} aria-hidden /><h3 className="mt-4 text-lg font-semibold">{t}</h3><p className="mt-2 text-[15px] leading-relaxed text-inverse-foreground/75">{d}</p></Item>
           ))}
         </Reveal>
       </Container>
     </section>
+  );
+}
+
+/** Who we serve, and the service commitment: the client's text, word for word. */
+export function WhoAndCommitment() {
+  const w = COPY.who, c = COPY.commitment;
+  return (
+    <Section aria-labelledby="who-h">
+      <Container className="grid gap-12 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <Label n="04">{w.heading}</Label>
+          <h2 id="who-h" className="mt-4 text-h2">{w.heading}</h2>
+          <p className="mt-4 max-w-[56ch] text-lg text-muted-foreground">{w.intro}</p>
+          <p className="mt-5 font-semibold">{w.lead}</p>
+          <ul className="mt-3 space-y-2.5">{w.items.map((t) => <li key={t} className="flex gap-3 text-base"><BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-verified" aria-hidden />{t.replace(/\.$/, "")}</li>)}</ul>
+          <p className="mt-6 max-w-[56ch] text-base text-muted-foreground">{w.closing}</p>
+        </div>
+        <div className="rounded-3xl border border-border bg-muted p-8 sm:p-10">
+          <h2 className="text-h2">{c.heading}</h2>
+          <p className="mt-3 text-xl font-semibold">{c.tagline}</p>
+          <div className="mt-5 space-y-4 text-lg leading-relaxed text-muted-foreground">{c.paragraphs.map((t) => <p key={t}>{t}</p>)}</div>
+        </div>
+      </Container>
+    </Section>
   );
 }
 
@@ -335,17 +346,19 @@ export function BecomeProBand() {
 
 export function FinalCta() {
   const { settings } = useSiteData();
+  const r = COPY.request;
   const wa = `https://wa.me/${digits(settings.adminPhone)}?text=${encodeURIComponent("Hi, I'd like help with my property.")}`;
   return (
-    <Section>
+    <Section aria-labelledby="req-h">
       <Container className="max-w-3xl text-center">
-        <h2 className="text-h1">One partner. <Highlight className="inline-block leading-[1.1]">Every home and property need.</Highlight></h2>
-        <p className="mx-auto mt-4 max-w-[48ch] text-lg text-muted-foreground">Tell us what your property needs, and the office takes it from there.</p>
+        <p className="text-small font-semibold uppercase tracking-[0.16em] text-muted-foreground">{r.heading}</p>
+        <h2 id="req-h" className="mt-3 text-h1">{r.tagline}</h2>
+        <div className="mx-auto mt-4 max-w-[52ch] space-y-2 text-lg text-muted-foreground">{r.body.map((t) => <p key={t}>{t}</p>)}</div>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <ButtonLink href="/request-a-quote" variant="accent" size="lg">Book a PRO</ButtonLink>
-          <ButtonLink href="/request-a-quote?mode=book" variant="secondary" size="lg">Make a Booking</ButtonLink>
+          <ButtonLink href="/request-a-quote?mode=book" variant="accent" size="lg" className="uppercase">Request a service</ButtonLink>
+          <ButtonLink href="/request-a-quote" variant="primary" size="lg" className="uppercase">Get a quotation</ButtonLink>
+          {settings.adminPhone && <ButtonLink href={wa} external variant="secondary" size="lg" className="uppercase"><MessageCircle className="h-5 w-5" aria-hidden /> Contact our team on WhatsApp</ButtonLink>}
         </div>
-        {settings.adminPhone && <div className="mt-6"><ButtonLink href={wa} external variant="link"><MessageCircle className="h-4 w-4" aria-hidden /> Or message us on WhatsApp</ButtonLink></div>}
       </Container>
     </Section>
   );

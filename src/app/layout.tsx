@@ -8,8 +8,8 @@ import { SITE_URL } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${BRAND.name}: Property care management in Nairobi`, template: `%s · ${BRAND.name}` },
-  description: "Property care management in Nairobi. Plumbing, electrical, cleaning, pest control, curtains, upholstery, moving and more, by verified and registered professionals, coordinated by one accountable office.",
+  title: { default: `${BRAND.name}: Home maintenance and property care in Nairobi`, template: `%s · ${BRAND.name}` },
+  description: "Professional home maintenance and property-care solutions in Nairobi: home maintenance and repairs, specialist cleaning and laundry, pest control and outdoor property care, from one trusted provider.",
   applicationName: BRAND.name,
   keywords: ["property care management Nairobi", "home maintenance Nairobi", "plumber Nairobi", "electrician Nairobi", "fumigation Nairobi", "pest control Nairobi", "cleaning services Nairobi", "curtains and draping Nairobi", "upholstery repair Nairobi", "moving and storage Nairobi", "verified professionals Kenya", "facility management Kenya"],
   authors: [{ name: BRAND.name }], creator: BRAND.name, publisher: BRAND.name, category: "Home services",

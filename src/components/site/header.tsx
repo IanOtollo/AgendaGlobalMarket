@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu } from "lucide-react";
 import { iconOf } from "@/lib/trades";
+import { DIVISIONS } from "@/content/divisions";
 import { cn } from "@/lib/utils";
 import { ButtonLink } from "@/components/ds/button";
 import { Sheet } from "@/components/ds/sheet";
@@ -70,20 +71,19 @@ export function SiteHeader() {
                 Services <ChevronDown className={cn("h-4 w-4 transition-transform duration-150", mega && "rotate-180")} aria-hidden />
               </button>
               {mega && (
-                <div className="absolute left-0 top-full mt-2 w-[40rem] rounded-card border border-border bg-card p-6 shadow-hover">
+                <div className="absolute left-0 top-full mt-2 w-[44rem] rounded-card border border-border bg-card p-6 shadow-hover">
                   <div>
-                    <div className="grid grid-cols-2 gap-1">
-                      {CATEGORY_LIST.map((c) => {
-                        const Icon = iconOf(c.icon);
-                        return (
-                          <Link key={c.slug} href={`/services/${c.slug}`} className="flex gap-3 rounded-lg p-3 hover:bg-muted">
-                            <Icon className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.5} aria-hidden />
-                            <span><span className="block text-[15px] font-semibold">{c.name}</span><span className="block text-small text-muted-foreground">{counts[c.name]} verified {counts[c.name] === 1 ? "professional" : "professionals"}</span></span>
-                          </Link>
-                        );
-                      })}
-                      <Link href="/services" className="flex min-h-11 items-center rounded-lg p-3 text-[15px] font-semibold underline underline-offset-4 hover:bg-muted">All services</Link>
+                    <div className="grid grid-cols-2 gap-x-6 gap-y-4">
+                      {DIVISIONS.map((d) => (
+                        <div key={d.slug}>
+                          <Link href={`/divisions/${d.slug}`} className="flex gap-2 rounded-lg p-2 hover:bg-muted"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-small font-bold text-on-accent" aria-hidden>{d.letter}</span><span className="text-[15px] font-semibold leading-snug">{d.name}</span></Link>
+                          <ul className="mt-1 pl-10">
+                            {CATEGORY_LIST.filter((c) => d.trades.includes(c.name)).map((c) => <li key={c.slug}><Link href={`/services/${c.slug}`} className="flex min-h-9 items-center text-[14px] text-muted-foreground hover:text-foreground hover:underline">{c.name}</Link></li>)}
+                          </ul>
+                        </div>
+                      ))}
                     </div>
+                    <Link href="/services" className="mt-4 flex min-h-11 items-center rounded-lg p-2 text-[15px] font-semibold underline underline-offset-4 hover:bg-muted">All services</Link>
                   </div>
                 </div>
               )}
@@ -108,9 +108,9 @@ export function SiteHeader() {
         <div className="space-y-6">
           <SearchBox variant="compact" />
           <nav aria-label="Mobile">
-            <p className="text-micro font-semibold uppercase tracking-wide text-muted-foreground">Services</p>
+            <p className="text-micro font-semibold uppercase tracking-wide text-muted-foreground">Our services</p>
             <ul className="mt-1">
-              {CATEGORY_LIST.map((c) => <li key={c.slug}><Link href={`/services/${c.slug}`} className="flex min-h-12 items-center justify-between border-b border-border text-base font-medium">{c.name}<span className="text-small text-muted-foreground">{counts[c.name]}</span></Link></li>)}
+              {DIVISIONS.map((d) => <li key={d.slug}><Link href={`/divisions/${d.slug}`} className="flex min-h-12 items-center gap-3 border-b border-border text-base font-medium"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-small font-bold text-on-accent" aria-hidden>{d.letter}</span>{d.name}</Link></li>)}
               <li><Link href="/services" className="flex min-h-12 items-center border-b border-border text-base font-semibold">All services</Link></li>
             </ul>
             <ul className="mt-4">

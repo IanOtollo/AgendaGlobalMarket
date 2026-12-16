@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, MessageCircle, Phone } from "lucide-react";
 import { BRAND } from "@/lib/config";
+import { DIVISIONS } from "@/content/divisions";
 import { tradesOf } from "@/lib/trades";
 import type { Trade } from "@/lib/types";
 import { SITE } from "@/lib/site";
@@ -25,7 +26,7 @@ export function SiteFooter({ phone, trades }: { phone: string; trades: Trade[] }
           <div>
             <BrandMarkDark />
             <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-inverse-foreground/75">
-              Property care management. Everything your property needs, from one trusted partner.
+              Your Property. Our Priority. Professional Care You Can Trust.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <ButtonLink href="/request-a-quote" variant="accent">Request a quote</ButtonLink>
@@ -40,7 +41,7 @@ export function SiteFooter({ phone, trades }: { phone: string; trades: Trade[] }
           <nav aria-label="Services">
             <p className="text-[15px] font-semibold">Services</p>
             <ul className={`mt-3 grid grid-cols-2 gap-x-6 ${col}`}>
-              {CATEGORY_LIST.map((c) => <li key={c.slug}><Link href={`/services/${c.slug}`} className={link}>{c.name}</Link></li>)}
+              {DIVISIONS.map((d) => <li key={d.slug} className="col-span-2"><Link href={`/divisions/${d.slug}`} className={link}>{d.name}</Link></li>)}
               <li className="col-span-2"><Link href="/services" className={`${link} font-medium`}>All services</Link></li>
             </ul>
           </nav>

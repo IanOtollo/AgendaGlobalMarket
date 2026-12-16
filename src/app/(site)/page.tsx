@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Accordion, Container, Section } from "@/components/ds/primitives";
-import { BecomeProBand, CorporateBand, FinalCta, HomeHero, HomeResults, ManagedProcess, Positioning, ServicesGrid, SocialProof, TrustBand } from "@/components/site/home";
+import { BecomeProBand, FinalCta, HomeHero, HomeResults, Positioning, ServicesGrid, SocialProof, TrustBand, WhoAndCommitment } from "@/components/site/home";
 import { HomeResultsSkeleton } from "@/components/site/route-skeletons";
 import { JsonLd, faqLd, organizationLd, websiteLd } from "@/lib/schema";
 import { FAQ_HOME } from "@/lib/faq";
@@ -20,13 +20,11 @@ export default async function HomePage() {
       <HomeHero />
       <Positioning />
       <ServicesGrid />
-      <CorporateBand />
-      <ManagedProcess />
+      <TrustBand />
+      <WhoAndCommitment />
       <Suspense fallback={<HomeResultsSkeleton />}>
         <HomeResults />
       </Suspense>
-
-      <TrustBand />
       <SocialProof />
       <BecomeProBand />
 

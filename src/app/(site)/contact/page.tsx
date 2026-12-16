@@ -6,6 +6,7 @@ import { CategoryRail } from "@/components/site/category-rail";
 import { ContactForm } from "@/components/site/contact-form";
 import { ContactCta, PageHero } from "@/components/site/page-parts";
 import { BRAND } from "@/lib/config";
+import { COPY } from "@/content/divisions";
 import { waUrl } from "@/lib/contact";
 import { getPublicSettings } from "@/server/public";
 
@@ -33,7 +34,7 @@ export default async function Page() {
 
   return (
     <>
-      <PageHero crumbs={[{ label: "Contact us" }]} title="One call is all it takes." lead={`Contact ${BRAND.name} today and let our team take care of the rest.`}>
+      <PageHero crumbs={[{ label: "Contact us" }]} title={COPY.contact.heading} lead={COPY.contact.body.join(" ")}>
         <div className="flex flex-wrap gap-3">
           {/* "Call us" dials the office as soon as its number is saved in Settings; until then it takes people to the form. */}
           <ButtonLink href={adminPhone ? `tel:${adminPhone}` : "#form-h"} variant="accent" size="lg"><Phone className="h-5 w-5" aria-hidden /> Call us</ButtonLink>
@@ -48,6 +49,7 @@ export default async function Page() {
           <div>
             <h2 id="form-h" className="text-h2">Tell us what you need</h2>
             <p className="mt-3 max-w-[56ch] text-base text-muted-foreground">Tell us what it is and where, and the office will take it from there.</p>
+            <p className="mt-2 font-semibold">{COPY.contact.sign}</p>
             <div className="mt-8"><ContactForm phone={adminPhone} /></div>
           </div>
           <aside aria-labelledby="next-h">
