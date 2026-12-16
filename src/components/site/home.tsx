@@ -50,33 +50,36 @@ export function HomeHero() {
   }, [setHeroSearchVisible]);
 
   return (
-    <Section className="!py-12 md:!py-16 lg:!py-20">
-      <Container className="grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
-        <div>
+    <>
+      <HeroSlideshow>
+        <div className="max-w-2xl">
           <h1 className="text-display">
             <span className="block">Your property.</span>
             <span className="block">Our responsibility.</span>
             <span className="mt-1 block"><Highlight className="inline-block !py-0 leading-[1.1]">Done right.</Highlight></span>
           </h1>
-          <p className="mt-6 max-w-[34rem] text-xl leading-relaxed text-muted-foreground">Everything your property needs. One trusted partner.</p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <p className="mt-4 max-w-[34rem] text-lg leading-relaxed text-inverse-foreground/85 sm:mt-6 sm:text-xl">Everything your home and property need. One trusted partner.</p>
+          <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
             <ButtonLink href="/request-a-quote" variant="accent" size="lg" onClick={() => track("hero_cta_clicked", { cta: "book_a_pro" })}>Book a PRO</ButtonLink>
-            <ButtonLink href="/request-a-quote?mode=book" variant="primary" size="lg" onClick={() => track("hero_cta_clicked", { cta: "make_a_booking" })}>Make a Booking</ButtonLink>
+            <ButtonLink href="/request-a-quote?mode=book" variant="secondary" size="lg" className="!border-inverse-foreground/60 !bg-transparent !text-inverse-foreground hover:!bg-inverse-foreground/15" onClick={() => track("hero_cta_clicked", { cta: "make_a_booking" })}>Make a Booking</ButtonLink>
           </div>
-          <p className="mt-6 flex max-w-[34rem] items-start gap-3 rounded-2xl border border-border bg-muted p-4 text-[15px] leading-relaxed">
-            <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-verified" aria-hidden />
+          <p className="mt-6 flex items-start gap-3 rounded-2xl border border-inverse-foreground/25 bg-inverse/60 p-4 text-[14px] leading-relaxed backdrop-blur sm:text-[15px]">
+            <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden />
             <span>We only send verified and registered pros to your house and property. Our staff always carry their original ID and official employment badge and uniform.</span>
           </p>
-          <div ref={searchWrap} className="mt-8 max-w-2xl"><SearchBox variant="hero" /></div>
-          <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-medium">
+        </div>
+      </HeroSlideshow>
+      <Section className="border-b border-border !py-8 md:!py-10">
+        <Container>
+          <div ref={searchWrap} className="max-w-2xl"><SearchBox variant="hero" /></div>
+          <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-medium">
             {["Verified professionals", "Quoted before work starts", "One accountable office"].map((t) => (
               <li key={t} className="flex items-center gap-2"><BadgeCheck className="h-5 w-5 text-verified" aria-hidden />{t}</li>
             ))}
           </ul>
-        </div>
-        <HeroSlideshow />
-      </Container>
-    </Section>
+        </Container>
+      </Section>
+    </>
   );
 }
 
