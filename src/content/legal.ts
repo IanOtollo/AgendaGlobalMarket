@@ -13,13 +13,13 @@ export const LEGAL_UPDATED = "23 November 2026";
 const log = [{ date: LEGAL_UPDATED, note: "First published." }];
 
 const who = () => SITE.legal.entity || BRAND.name;
-const email = () => SITE.legal.email || BRAND.email;
+const email = () => SITE.legal.email || BRAND.emails.administration; // legal and data matters go to administration
 const act = SITE.legal.dataProtectionAct;
 
-const contactSection = (): LegalSection => ({
+const contactSection = (address = email(), topic = ""): LegalSection => ({
   id: "contact", title: "Contact us", summary: "Message or email the office and we will respond.",
   clauses: [
-    `You can reach ${who()} by calling or messaging the office number shown on this website, or by email at ${email()}.`,
+    `You can reach ${who()} by calling or messaging the office number shown on this website, or by email${topic} at ${address}.`,
     ...(SITE.legal.address ? [`Our address is ${SITE.legal.address}.`] : []),
   ],
 });
@@ -254,7 +254,7 @@ export function getLegalDocs(): Record<string, LegalDoc> {
         "Nothing here limits your rights under Kenyan consumer protection law.",
       ] },
       { id: "how", title: "How to ask", summary: "Message or call the office.", clauses: ["Message or call the office number shown on this website, or email us. Please include the job date and what went wrong."] },
-      contactSection(),
+      contactSection(BRAND.emails.finance, " about payments and refunds"),
     ],
   };
 

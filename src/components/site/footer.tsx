@@ -33,7 +33,7 @@ export function SiteFooter({ phone, trades }: { phone: string; trades: Trade[] }
             </div>
             <ul className={`mt-6 space-y-1 ${col}`}>
               {BRAND.phones.map((p) => <li key={p.number}><a href={`tel:${p.number}`} className={link}><Phone className="mr-2 h-4 w-4" aria-hidden />{p.label}: {display(p.number)}</a></li>)}
-              {BRAND.emails.map((m) => <li key={m.address}><a href={`mailto:${m.address}`} className={`${link} break-all`}>{m.address}</a></li>)}
+              <li><a href={`mailto:${BRAND.emails.services}`} className={`${link} break-all`}>{BRAND.emails.services}</a></li>
             </ul>
           </div>
 

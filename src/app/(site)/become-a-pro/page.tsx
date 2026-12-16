@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BadgeCheck, FileSearch, MessageCircle, UserCheck } from "lucide-react";
+import { BRAND } from "@/lib/config";
 import { Container, Highlight, Section } from "@/components/ds/primitives";
 import { JoinForm } from "@/components/site/join-form";
 import { PageHero } from "@/components/site/page-parts";
@@ -44,6 +45,7 @@ export default async function Page() {
                 <li key={t} className="flex gap-3"><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary" aria-hidden />{t}</li>
               ))}
             </ul>
+            <p className="mt-6 text-[15px] text-muted-foreground">Questions about applying? Email <a href={`mailto:${BRAND.emails.administration}`} className="font-semibold text-foreground underline underline-offset-4">{BRAND.emails.administration}</a>.</p>
             {apply && <div className="mt-8"><TrackedLink event="pro_apply_clicked" href={apply} external variant="secondary" size="lg"><MessageCircle className="h-5 w-5" aria-hidden /> Prefer WhatsApp?</TrackedLink></div>}
           </div>
           <JoinForm />

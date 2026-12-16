@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BadgeCheck, ClipboardCheck, Handshake, Star } from "lucide-react";
+import { BRAND } from "@/lib/config";
 import { Container, Section } from "@/components/ds/primitives";
 import { PageHero } from "@/components/site/page-parts";
 import { QuoteForm } from "@/components/site/quote-form";
@@ -40,6 +41,7 @@ export default async function Page({ searchParams }: { searchParams: { service?:
                 </li>
               ))}
             </ul>
+            <p className="mt-8 text-[15px] text-muted-foreground">Prefer email? Write to <a href={`mailto:${BRAND.emails.services}`} className="font-semibold text-foreground underline underline-offset-4">{BRAND.emails.services}</a>.</p>
           </aside>
         </Container>
       </Section>

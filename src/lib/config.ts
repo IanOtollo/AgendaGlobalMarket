@@ -4,11 +4,13 @@ export const BRAND = {
   tagline: "One Agenda. One World. One Market.",
   // The three office mailboxes. `email` (service@) is the general one used in legal text and on invoices.
   email: "service@oneagendaglobalmarkets.com",
-  emails: [
-    { label: "Services", address: "service@oneagendaglobalmarkets.com" },
-    { label: "Administration", address: "administration@oneagendaglobalmarkets.com" },
-    { label: "Finance", address: "finance@oneagendaglobalmarkets.com" },
-  ],
+  // Each mailbox goes where it belongs: services = customers and bookings, administration = company, legal and pro applications,
+  // finance = invoices, payments and refunds.
+  emails: {
+    services: "service@oneagendaglobalmarkets.com",
+    administration: "administration@oneagendaglobalmarkets.com",
+    finance: "finance@oneagendaglobalmarkets.com",
+  },
   website: "oneagendaglobalmarkets.com",
   // The two office lines. Customers call or WhatsApp either one; a pro's own number is never shown.
   phones: [

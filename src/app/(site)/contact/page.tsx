@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Check, MessageCircle, Phone, Send } from "lucide-react";
+import { Check, Mail, MessageCircle, Phone, Send } from "lucide-react";
 import { Container, Section } from "@/components/ds/primitives";
 import { ButtonLink } from "@/components/ds/button";
 import { CategoryRail } from "@/components/site/category-rail";
@@ -38,6 +38,7 @@ export default async function Page() {
           {/* "Call us" dials the office as soon as its number is saved in Settings; until then it takes people to the form. */}
           <ButtonLink href={adminPhone ? `tel:${adminPhone}` : "#form-h"} variant="accent" size="lg"><Phone className="h-5 w-5" aria-hidden /> Call us</ButtonLink>
           <ButtonLink href="#form-h" variant="primary" size="lg"><Send className="h-5 w-5" aria-hidden /> Send a message</ButtonLink>
+          <ButtonLink href={`mailto:${BRAND.emails.services}`} variant="secondary" size="lg"><Mail className="h-5 w-5" aria-hidden /> {BRAND.emails.services}</ButtonLink>
           {hello && <ButtonLink href={hello} external variant="secondary" size="lg"><MessageCircle className="h-5 w-5" aria-hidden /> WhatsApp us</ButtonLink>}
         </div>
       </PageHero>

@@ -37,7 +37,7 @@ export default function Invoice() {
             {/* The real company logo (full colour version for white paper). Plain <img> so it prints reliably. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/logo.png" alt={settings.businessName} width={780} height={638} className="h-24 w-auto" />
-            <p className="mt-3 text-sm text-muted-foreground">{settings.adminPhone}<br />{BRAND.email}<br />{BRAND.website}</p>
+            <p className="mt-3 text-sm text-muted-foreground">{settings.adminPhone}<br />{BRAND.emails.finance}<br />{BRAND.website}</p>
           </div>
           <div className="text-right">
             <h1 className="text-3xl font-semibold tracking-tight">Invoice</h1>
