@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
@@ -20,15 +20,29 @@ export function DivisionsShowcase() {
   const trades = useTrades();
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
+  const rail = useRef<HTMLUListElement>(null);
+  const [page, setPage] = useState(0); // which card is in view on a phone
+  const onScroll = () => {
+    const el = rail.current;
+    if (!el || !el.firstElementChild) return;
+    const step = (el.firstElementChild as HTMLElement).offsetWidth + 16;
+    setPage(Math.max(0, Math.min(DIVISIONS.length - 1, Math.round(el.scrollLeft / step))));
+  };
+  const goTo = (i: number) => {
+    const el = rail.current;
+    if (el && el.children[i]) el.scrollTo({ left: (el.children[i] as HTMLElement).offsetLeft - el.offsetLeft - 20, behavior: reduce ? "auto" : "smooth" });
+  };
   return (
-    <motion.ul className="mt-10 flex flex-col gap-4 lg:h-[34rem] lg:flex-row lg:gap-3"
+    <>
+    <motion.ul ref={rail} onScroll={onScroll} aria-label="Service divisions. Swipe sideways to see them all."
+      className="mt-10 -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:-mx-8 sm:px-8 lg:mx-0 lg:h-[34rem] lg:snap-none lg:gap-3 lg:overflow-visible lg:px-0 lg:pb-0"
       initial={reduce ? false : { opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.6, ease }}>
       {DIVISIONS.map((d, i) => {
         const on = active === i;
         const inside = trades.filter((t) => d.trades.includes(t.name));
         return (
           <li key={d.slug} onMouseEnter={() => setActive(i)} onFocusCapture={() => setActive(i)}
-            className={cn("on-dark group relative isolate min-h-[30rem] overflow-hidden rounded-3xl bg-inverse text-inverse-foreground lg:min-h-0 lg:basis-0",
+            className={cn("on-dark group relative isolate min-h-[30rem] w-[84%] shrink-0 snap-center overflow-hidden rounded-3xl bg-inverse text-inverse-foreground sm:w-[56%] lg:min-h-0 lg:w-auto lg:shrink lg:basis-0",
               reduce ? "" : "lg:transition-[flex-grow] lg:duration-[650ms] lg:ease-[cubic-bezier(0.16,1,0.3,1)]", on ? "lg:grow-[3.6]" : "lg:grow-[1]")}>
             <Image src={d.image} alt="" fill sizes="(min-width: 1024px) 40vw, 100vw" className={cn("-z-10 object-cover transition-transform duration-700 ease-ui", on ? "lg:scale-105" : "lg:scale-100")} />
             {/* Navy wash: keeps white words readable, lighter on the open panel so the photo shows */}
@@ -64,5 +78,14 @@ export function DivisionsShowcase() {
         );
       })}
     </motion.ul>
+    {/* Phones: where you are in the row, and a tap target for each card */}
+    <div className="mt-4 flex justify-center gap-2 lg:hidden" role="group" aria-label="Choose a division">
+      {DIVISIONS.map((d, i) => (
+        <button key={d.slug} type="button" onClick={() => goTo(i)} aria-label={`Show ${d.name}`} aria-current={page === i} className="flex h-6 items-center px-1">
+          <span className={cn("block h-1.5 rounded-full transition-all duration-300", page === i ? "w-8 bg-primary" : "w-3 bg-border-strong")} />
+        </button>
+      ))}
+    </div>
+    </>
   );
 }
