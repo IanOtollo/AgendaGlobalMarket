@@ -1,8 +1,8 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { DIVISIONS } from "@/content/divisions";
 import { track } from "@/lib/analytics";
@@ -21,28 +21,48 @@ export function DivisionsShowcase() {
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
   const rail = useRef<HTMLUListElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0); // which card is in view on a phone
+  const [phone, setPhone] = useState(false);
+  const [shift, setShift] = useState(0); // how far the row has to travel, in px
+  const linked = phone && !reduce; // phones: the row moves sideways as the page scrolls down
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const measure = () => { setPhone(mq.matches); const el = rail.current; if (el) setShift(Math.max(0, el.scrollWidth - el.clientWidth)); };
+    measure();
+    mq.addEventListener("change", measure); window.addEventListener("resize", measure);
+    return () => { mq.removeEventListener("change", measure); window.removeEventListener("resize", measure); };
+  }, []);
+  const { scrollYProgress } = useScroll({ target: stage, offset: ["start start", "end end"] });
+  const x = useTransform(scrollYProgress, [0.08, 0.92], [0, -shift]);
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    if (linked) setPage(Math.max(0, Math.min(DIVISIONS.length - 1, Math.round(((v - 0.08) / 0.84) * (DIVISIONS.length - 1)))));
+  });
   const onScroll = () => {
     const el = rail.current;
-    if (!el || !el.firstElementChild) return;
+    if (linked || !el || !el.firstElementChild) return;
     const step = (el.firstElementChild as HTMLElement).offsetWidth + 16;
     setPage(Math.max(0, Math.min(DIVISIONS.length - 1, Math.round(el.scrollLeft / step))));
   };
   const goTo = (i: number) => {
-    const el = rail.current;
-    if (el && el.children[i]) el.scrollTo({ left: (el.children[i] as HTMLElement).offsetLeft - el.offsetLeft - 20, behavior: reduce ? "auto" : "smooth" });
+    const el = rail.current, st = stage.current;
+    if (linked && st) {
+      const room = st.offsetHeight - window.innerHeight;
+      window.scrollTo({ top: st.offsetTop + room * (0.08 + 0.84 * (i / (DIVISIONS.length - 1))), behavior: "smooth" });
+    } else if (el && el.children[i]) el.scrollTo({ left: (el.children[i] as HTMLElement).offsetLeft - el.offsetLeft - 20, behavior: reduce ? "auto" : "smooth" });
   };
   return (
-    <>
-    <motion.ul ref={rail} onScroll={onScroll} aria-label="Service divisions. Swipe sideways to see them all."
-      className="mt-10 -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:-mx-8 sm:px-8 lg:mx-0 lg:h-[34rem] lg:snap-none lg:gap-3 lg:overflow-visible lg:px-0 lg:pb-0"
+    <div ref={stage} className="relative mt-10 h-[260vh] lg:h-auto">
+    <div className="sticky top-24 -mx-5 overflow-x-clip sm:-mx-8 lg:static lg:mx-0 lg:overflow-visible">
+    <motion.ul ref={rail} onScroll={onScroll} style={linked ? { x } : undefined} aria-label="Service divisions. Scroll down to move through them."
+      className={cn("flex gap-4 px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-8", !linked && "max-lg:snap-x max-lg:snap-mandatory max-lg:overflow-x-auto", "lg:h-[34rem] lg:gap-3 lg:px-0 lg:pb-0")}
       initial={reduce ? false : { opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.6, ease }}>
       {DIVISIONS.map((d, i) => {
         const on = active === i;
         const inside = trades.filter((t) => d.trades.includes(t.name));
         return (
           <li key={d.slug} onMouseEnter={() => setActive(i)} onFocusCapture={() => setActive(i)}
-            className={cn("on-dark group relative isolate min-h-[30rem] w-[84%] shrink-0 snap-center overflow-hidden rounded-3xl bg-inverse text-inverse-foreground sm:w-[56%] lg:min-h-0 lg:w-auto lg:shrink lg:basis-0",
+            className={cn("on-dark group relative isolate min-h-[30rem] w-[84%] shrink-0 overflow-hidden rounded-3xl bg-inverse text-inverse-foreground sm:w-[56%] lg:min-h-0 lg:w-auto lg:shrink lg:basis-0",
               reduce ? "" : "lg:transition-[flex-grow] lg:duration-[650ms] lg:ease-[cubic-bezier(0.16,1,0.3,1)]", on ? "lg:grow-[3.6]" : "lg:grow-[1]")}>
             <Image src={d.image} alt="" fill sizes="(min-width: 1024px) 40vw, 100vw" className={cn("-z-10 object-cover transition-transform duration-700 ease-ui", on ? "lg:scale-105" : "lg:scale-100")} />
             {/* Navy wash: keeps white words readable, lighter on the open panel so the photo shows */}
@@ -86,6 +106,7 @@ export function DivisionsShowcase() {
         </button>
       ))}
     </div>
-    </>
+    </div>
+    </div>
   );
 }
