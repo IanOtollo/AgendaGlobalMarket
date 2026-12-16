@@ -9,6 +9,7 @@ import { ButtonLink } from "@/components/ds/button";
 import { Container } from "@/components/ds/primitives";
 import { BrandMarkDark } from "./brand-dark";
 
+import { display } from "@/lib/contact";
 const col = "text-[15px] text-inverse-foreground/75";
 const link = "inline-flex min-h-11 items-center hover:text-inverse-foreground hover:underline";
 
@@ -31,8 +32,8 @@ export function SiteFooter({ phone, trades }: { phone: string; trades: Trade[] }
               {phone && <ButtonLink href={wa("Hi, I have a question about your services.")} external variant="secondary" className="!border-inverse-foreground/40 !bg-transparent !text-inverse-foreground hover:!bg-inverse-foreground/10"><MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp us</ButtonLink>}
             </div>
             <ul className={`mt-6 space-y-1 ${col}`}>
-              {phone && <li><a href={`tel:${phone}`} className={link}><Phone className="mr-2 h-4 w-4" aria-hidden />{phone}</a></li>}
-              <li><a href={`mailto:${BRAND.email}`} className={`${link} break-all`}>{BRAND.email}</a></li>
+              {BRAND.phones.map((p) => <li key={p.number}><a href={`tel:${p.number}`} className={link}><Phone className="mr-2 h-4 w-4" aria-hidden />{p.label}: {display(p.number)}</a></li>)}
+              {BRAND.emails.map((m) => <li key={m.address}><a href={`mailto:${m.address}`} className={`${link} break-all`}>{m.address}</a></li>)}
             </ul>
           </div>
 

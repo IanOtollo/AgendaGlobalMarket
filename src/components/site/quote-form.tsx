@@ -7,7 +7,7 @@ import { AREA_LIST } from "@/lib/areas";
 import { waUrl } from "@/lib/contact";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
-import { useLocation, useTrades } from "./providers";
+import { useTrades } from "./providers";
 import { Field, Honeypot, PhotoPicker, controlH, control, postRequest, validContact, type Pick } from "./form-kit";
 
 const TIMES = [["", "Any time"], ["08:00", "Morning (from 8 am)"], ["12:00", "Midday (from 12 pm)"], ["15:00", "Afternoon (from 3 pm)"]] as const;
@@ -20,7 +20,6 @@ const EMPTY = { service: "", area: "", town: "", detail: "", message: "", date: 
  */
 export function QuoteForm({ phone: officePhone, service, area: initialArea, mode: initialMode = "quote", id = "quote" }: { phone: string; service?: string; area?: string; mode?: "quote" | "booking"; id?: string }) {
   const trades = useTrades();
-  const loc = useLocation();
   const [mode, setMode] = useState<"quote" | "booking">(initialMode);
   const [f, setF] = useState({ ...EMPTY, service: service ?? "", area: initialArea && AREA_LIST.some((a) => a.name === initialArea) ? initialArea : "" });
   // A line typed in the home page panel is handed over here (kept out of the address bar, which is logged and shared).
@@ -31,7 +30,7 @@ export function QuoteForm({ phone: officePhone, service, area: initialArea, mode
   const [openedAt] = useState(() => Date.now());
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
-  const area = f.area || loc.area?.name || "";
+  const area = f.area;
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => { setF((x) => ({ ...x, [k]: e.target.value })); setError(""); };
   const today = new Date().toISOString().slice(0, 10);
   const where = area === ELSEWHERE ? f.town.trim() : area;
@@ -84,7 +83,7 @@ export function QuoteForm({ phone: officePhone, service, area: initialArea, mode
   return (
     <form id={id} onSubmit={submit} noValidate className="relative space-y-6 rounded-card border border-border bg-card p-5 sm:p-8">
       <div role="tablist" aria-label="What would you like to do?" className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
-        {([["quote", "Request a quotation", FileText], ["booking", "Book a visit", CalendarCheck]] as const).map(([k, l, Icon]) => (
+        {([["quote", "Request a quotation", FileText], ["booking", "Make a Booking", CalendarCheck]] as const).map(([k, l, Icon]) => (
           <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => { setMode(k); setError(""); }}
             className={cn("flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-[15px] font-semibold transition", mode === k ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground")}>
             <Icon className="h-4 w-4" aria-hidden />{l}
@@ -101,7 +100,7 @@ export function QuoteForm({ phone: officePhone, service, area: initialArea, mode
           </Select>
         </Field>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field id={`${id}-area`} label="Area" hint={loc.area && !f.area ? "Filled in from your location. Change it if the job is elsewhere." : undefined}>
+          <Field id={`${id}-area`} label="Area">
             <Select id={`${id}-area`} value={area} onChange={set("area")} className={controlH}>
               <option value="">Choose an area…</option>
               {AREA_LIST.map((a) => <option key={a.slug} value={a.name}>{a.name}</option>)}

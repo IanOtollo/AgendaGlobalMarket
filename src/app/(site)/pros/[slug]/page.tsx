@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Award, BadgeCheck, Check, MapPin, Star } from "lucide-react";
+import { Award, BadgeCheck, Check, Star } from "lucide-react";
 import { Breadcrumbs, Container, Pill } from "@/components/ds/primitives";
 import { Gallery } from "@/components/site/gallery";
 import { ProAvatar, RatingLine, VerifiedBadge } from "@/components/site/pro-card";
-import { ProViewTracker, RelatedServices, ContactPanel, ServesYou, ShareButton } from "@/components/site/pro-actions";
+import { ProViewTracker, RelatedServices, ContactPanel, ShareButton } from "@/components/site/pro-actions";
 import { JsonLd, breadcrumbLd, proLd } from "@/lib/schema";
 import { categorySlug } from "@/lib/trades";
 import { getPublicPros, getPublicSettings } from "@/server/public";
@@ -21,8 +21,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   if (!p) return { title: "Professional not found" };
   const rating = p.rating.count ? ` Rated ${p.rating.avg.toFixed(1)} out of 5 from ${p.rating.count} ${p.rating.count === 1 ? "review" : "reviews"}.` : "";
   return {
-    title: `${p.name}, verified ${p.category.toLowerCase()} in ${p.area}`,
-    description: `${p.name} is a verified ${p.category.toLowerCase()} professional based in ${p.area}, Nairobi, with ${p.years} ${p.years === 1 ? "year" : "years"} of experience.${rating} Request a quote and the office coordinates the job.`,
+    title: `${p.name}, verified ${p.category.toLowerCase()}`,
+    description: `${p.name} is a verified ${p.category.toLowerCase()} professional with ${p.years} ${p.years === 1 ? "year" : "years"} of experience.${rating} Request a quote and the office coordinates the job.`,
     alternates: { canonical: `/pros/${p.slug}` },
   };
 }
@@ -53,7 +53,7 @@ export default async function ProPage({ params }: { params: { slug: string } }) 
   const hasReviews = pro.rating.count > 0;
   const first = pro.name.split(" ")[0];
   // Order follows what a customer asks: can I trust them (verification), who are they (about), what do others say, where do they work.
-  const anchors = [["verification", "Verification"], ["about", "About"], ...(hasReviews ? [["reviews", "Reviews"]] : []), ["area", "Service area"]];
+  const anchors = [["verification", "Verification"], ["about", "About"], ...(hasReviews ? [["reviews", "Reviews"]] : [])] ;
 
   return (
     <>
@@ -71,14 +71,13 @@ export default async function ProPage({ params }: { params: { slug: string } }) 
               <div className="vt-pro-hero aspect-square w-36 overflow-hidden rounded-card sm:w-full"><ProAvatar pro={pro} size="xl" /></div>
               <div className="min-w-0">
                 <h1 className="text-h1">{pro.name}</h1>
-                <p className="mt-1 text-lg text-muted-foreground">{pro.category} · {pro.area}</p>
+                <p className="mt-1 text-lg text-muted-foreground">{pro.category}</p>
                 <VerifiedBadge className="mt-3 !text-[15px]" label="Verified by One Agenda Global Market" />
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   {pro.availability === "today" && <Pill tone="success"><span className="h-2 w-2 rounded-full bg-success" aria-hidden />Available today</Pill>}
                   {pro.availability === "week" && <Pill>Available this week</Pill>}
                   {pro.availability === "booked" && <Pill tone="warning">Fully booked</Pill>}
-                  <ServesYou pro={pro} />
-                  <ShareButton title={`${pro.name}, ${pro.category.toLowerCase()} in ${pro.area}`} path={`/pros/${pro.slug}`} />
+                  <ShareButton title={`${pro.name}, ${pro.category.toLowerCase()}`} path={`/pros/${pro.slug}`} />
                 </div>
               </div>
             </header>
@@ -155,10 +154,6 @@ export default async function ProPage({ params }: { params: { slug: string } }) 
                 )}
               </Section>
             )}
-
-            <Section id="area" title="Service area">
-              <p className="flex items-start gap-2 text-base"><MapPin className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.5} aria-hidden /><span>Based in <strong className="font-semibold">{pro.area}</strong>, Nairobi{pro.serviceRadiusKm != null ? `, serving up to ${pro.serviceRadiusKm} km around` : ""}. We show the area, never an exact address.</span></p>
-            </Section>
           </div>
 
           <ContactPanel pro={pro} phone={adminPhone} />

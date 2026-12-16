@@ -8,12 +8,13 @@ export const metadata: Metadata = { title: "Trust and safety", description: "How
 export const revalidate = 30; // rebuilt in the background at most this often, so traffic is served from cache
 
 const POINTS = [
+  { t: "Verified, registered and identifiable", d: "We only send verified and registered pros to your house and property. Our staff always carry their original ID and official employment badge and uniform." },
   { t: "One office handles every booking", d: "You always know who to call. The office confirms the time and price with you, and is your contact if anything changes." },
-  { t: "Professionals are listed with their details", d: "Before a professional is listed, we review the qualifications and experience they give us. Their profile shows those details, their area and their ratings." },
+  { t: "Professionals are listed with their details", d: "Before a professional is listed, we review the qualifications and experience they give us. Their profile shows those details and their ratings." },
   { t: "No double-booking", d: "Professionals are scheduled so one person is never booked for two jobs at the same time." },
   { t: "Price confirmed before work starts", d: "The office agrees a price or estimate with you first. Extra work only goes ahead if you agree to it." },
   { t: "Honest ratings", d: "Only customers whose job was completed receive a rating link, and each job can be rated once." },
-  { t: "Your location stays with you", d: "Location is used only to sort professionals by distance. It stays on your device and is never sent to the professional or stored on our servers." },
+  { t: "Where our professionals are based stays private", d: "Only the office knows where a professional is based. Customers are never given a professional's location, and professionals are never given more than the job address." },
   { t: "Professionals never share their own numbers", d: "Contact goes through the office, so personal phone numbers stay private for customers and professionals alike." },
 ];
 

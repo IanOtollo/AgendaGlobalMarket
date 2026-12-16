@@ -3,21 +3,17 @@ import { useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, BadgeCheck, Building2, CalendarClock, FileText, MapPin, MessageCircle, Sparkles, Star } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BadgeCheck, Building2, CalendarClock, FileText, MessageCircle, Sparkles, Star } from "lucide-react";
 import { tradeBySlug, iconOf } from "@/lib/trades";
-import { distanceKm } from "@/lib/geo";
 import { digits } from "@/lib/utils";
 import { track } from "@/lib/analytics";
-import { Button, ButtonLink } from "@/components/ds/button";
+import { ButtonLink } from "@/components/ds/button";
 import { Container, Highlight, Section } from "@/components/ds/primitives";
 import { ProCard, ProGrid } from "./pro-card";
-import { useLocation, useSiteData, useSiteUi, useTrades } from "./providers";
+import { useSiteData, useSiteUi, useTrades } from "./providers";
 import { SearchBox } from "./search-box";
 import { ReviewDeck, type DeckReview } from "./review-deck";
-import dynamic from "next/dynamic";
-
-// The map library is large: it loads in its own chunk, after the page, and only on screens that show it.
-const HeroMap = dynamic(() => import("./hero-map").then((m) => m.HeroMap), { ssr: false, loading: () => <div className="w-full md:max-w-[28rem]"><div className="aspect-[10/7] animate-pulse rounded-3xl bg-muted" /></div> });
+import { HeroSlideshow } from "./hero-slideshow";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 const reveal = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease } } };
@@ -39,10 +35,8 @@ function Label({ n, children }: { n: string; children: React.ReactNode }) {
   return <p className="flex items-center gap-3 text-small font-semibold uppercase tracking-[0.16em] text-muted-foreground"><span className="tabular-nums text-foreground">{n}</span><span aria-hidden className="h-px w-8 bg-border-strong" />{children}</p>;
 }
 
-/** The opening: the brand statement, the search, the two ways in, and the map of verified professionals. */
+/** The opening: the brand statement, the two ways in, the promise about who we send, and a slideshow of the work. */
 export function HomeHero() {
-  const loc = useLocation();
-  const { pros } = useSiteData();
   const { setHeroSearchVisible } = useSiteUi();
   const searchWrap = useRef<HTMLDivElement>(null);
 
@@ -66,9 +60,13 @@ export function HomeHero() {
           </h1>
           <p className="mt-6 max-w-[34rem] text-xl leading-relaxed text-muted-foreground">Everything your property needs. One trusted partner.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="#professionals" variant="primary" size="lg" onClick={() => track("hero_cta_clicked", { cta: "find_professional" })}>Find a professional</ButtonLink>
-            <ButtonLink href="/request-a-quote" variant="accent" size="lg" onClick={() => track("hero_cta_clicked", { cta: "request_quote" })}>Request a quote</ButtonLink>
+            <ButtonLink href="/request-a-quote" variant="accent" size="lg" onClick={() => track("hero_cta_clicked", { cta: "book_a_pro" })}>Book a PRO</ButtonLink>
+            <ButtonLink href="/request-a-quote?mode=book" variant="primary" size="lg" onClick={() => track("hero_cta_clicked", { cta: "make_a_booking" })}>Make a Booking</ButtonLink>
           </div>
+          <p className="mt-6 flex max-w-[34rem] items-start gap-3 rounded-2xl border border-border bg-muted p-4 text-[15px] leading-relaxed">
+            <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-verified" aria-hidden />
+            <span>We only send verified and registered pros to your house and property. Our staff always carry their original ID and official employment badge and uniform.</span>
+          </p>
           <div ref={searchWrap} className="mt-8 max-w-2xl"><SearchBox variant="hero" /></div>
           <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-medium">
             {["Verified professionals", "Quoted before work starts", "One accountable office"].map((t) => (
@@ -76,12 +74,7 @@ export function HomeHero() {
             ))}
           </ul>
         </div>
-        <div>
-          <HeroMap />
-          <p className="mt-4 max-w-[28rem] text-[15px] leading-relaxed text-muted-foreground">
-            {loc.hasLocation && loc.area ? `Showing verified professionals around ${loc.area.name}.` : pros.length ? `${pros.length} verified ${pros.length === 1 ? "professional" : "professionals"} across Nairobi. Choose your area on the map to see who is nearest.` : "Choose your area on the map to see who is nearest."}
-          </p>
-        </div>
+        <HeroSlideshow />
       </Container>
     </Section>
   );
@@ -92,13 +85,13 @@ export function Positioning() {
   const trades = useTrades();
   const parts = [
     ["One partner", "One office coordinates every job, so you never chase contractors or compare strangers."],
-    ["Every property need", `${trades.length} services, from plumbing and electrics to pest control, cleaning and moving, under one roof.`],
+    ["Every home and property need", `${trades.length} services, from plumbing and electrics to pest control, cleaning and moving, under one roof.`],
     ["Professional service", "Verified professionals, a price agreed first, and a record of every job."],
   ];
   return (
     <section className="on-dark bg-inverse py-16 text-inverse-foreground md:py-24" aria-labelledby="pos-h">
       <Container>
-        <h2 id="pos-h" className="sr-only">One partner. Every property need. Professional service.</h2>
+        <h2 id="pos-h" className="sr-only">One partner. Every home and property need. Professional service.</h2>
         <Reveal as="ul" className="grid gap-10 md:grid-cols-3 md:gap-0 md:divide-x md:divide-inverse-foreground/15">
           {parts.map(([t, d]) => (
             <Item as="li" key={t} className="md:px-10 md:first:pl-0 md:last:pr-0">
@@ -122,7 +115,7 @@ export function ServicesGrid() {
         <Label n="01">Services</Label>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 id="svc-h" className="text-h2">Everything your property needs</h2>
+            <h2 id="svc-h" className="text-h2">Every home and property need, covered</h2>
             <p className="mt-3 max-w-[56ch] text-lg text-muted-foreground">{trades.length} services, one office. Choose one to see what it covers and request a quotation.</p>
           </div>
           <Link href="/request-a-quote" className="inline-flex min-h-11 items-center gap-1.5 text-base font-semibold underline-offset-4 hover:underline">Not sure which? Request a quote <ArrowRight className="h-4 w-4" aria-hidden /></Link>
@@ -155,7 +148,7 @@ export function ServicesGrid() {
 const PROCESS = [
   ["Tell us what you need", "Choose the service, say where the job is, describe it and add photographs."],
   ["We assess and quote", "The office reviews the job and sends you a quotation. Nothing starts until you agree."],
-  ["We assign a verified professional", "Matched by trade, area and availability. You never negotiate with a stranger."],
+  ["We assign a verified professional", "Matched by trade and availability. You never negotiate with a stranger."],
   ["The work is done and documented", "The professional records the service and any parts, and you sign off the report."],
   ["You rate it, and we stand behind it", "Rate the completed job. If anything is not right, the office puts it right."],
 ];
@@ -193,15 +186,14 @@ export function HomeResults() {
   const sp = useSearchParams();
   const { pros } = useSiteData();
   const trades = useTrades();
-  const loc = useLocation();
   const trade = tradeBySlug(trades, sp.get("trade") ?? "")?.name ?? null;
 
   const rows = useMemo(() => {
-    const list = pros.filter((p) => !trade || p.category === trade).map((p) => ({ p, km: loc.coords ? distanceKm(loc.coords, p) : null }));
-    return list.sort((a, b) => (a.km != null && b.km != null ? a.km - b.km : b.p.rating.avg - a.p.rating.avg || b.p.years - a.p.years));
-  }, [pros, trade, loc.coords]);
+    const list = pros.filter((p) => !trade || p.category === trade).map((p) => ({ p }));
+    return list.sort((a, b) => b.p.rating.avg - a.p.rating.avg || b.p.years - a.p.years);
+  }, [pros, trade]);
 
-  const seeAll = trade ? `/services/${tradeBySlug(trades, sp.get("trade") ?? "")?.slug}${loc.area ? `?area=${loc.area.slug}` : ""}` : `/services${loc.area ? `?area=${loc.area.slug}` : ""}`;
+  const seeAll = trade ? `/services/${tradeBySlug(trades, sp.get("trade") ?? "")?.slug}` : "/services";
 
   return (
     <>
@@ -212,7 +204,7 @@ export function HomeResults() {
             <h2 className="mt-4 text-h2">The professionals we send to your property</h2>
             <p className="mt-4 max-w-[56ch] text-lg leading-relaxed text-muted-foreground">Every professional below has been vetted and verified by the office. You do not choose between strangers or negotiate a price: you request a service and we assign the right person. Browse the network to see who we work with.</p>
             <ul className="mt-6 space-y-2 text-base">
-              {["Vetted before they are listed", "Assigned by us, matched to your job and area", "Rated only by customers whose job was completed"].map((t) => <li key={t} className="flex items-center gap-2.5"><BadgeCheck className="h-5 w-5 shrink-0 text-verified" aria-hidden />{t}</li>)}
+              {["Vetted before they are listed", "Assigned by us, matched to your job", "Rated only by customers whose job was completed"].map((t) => <li key={t} className="flex items-center gap-2.5"><BadgeCheck className="h-5 w-5 shrink-0 text-verified" aria-hidden />{t}</li>)}
             </ul>
           </div>
         </Container>
@@ -221,18 +213,12 @@ export function HomeResults() {
         <Container>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h3 className="text-h3">{loc.hasLocation && loc.area ? `${trade ?? "Professionals"} near ${loc.area.name}` : `Top-rated${trade ? ` ${trade.toLowerCase()}` : ""} professionals in our network`}</h3>
-              {!loc.hasLocation && (
-                <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-muted-foreground">
-                  <MapPin className="h-4 w-4" aria-hidden /> Show professionals closest to you
-                  <Button variant="secondary" onClick={() => { loc.openSheet(); }}>Use my location</Button>
-                </p>
-              )}
+              <h3 className="text-h3">{`Top-rated${trade ? ` ${trade.toLowerCase()}` : ""} professionals in our network`}</h3>
             </div>
-            {rows.length > 8 && <Link href={seeAll} className="inline-flex min-h-11 items-center gap-1.5 text-base font-semibold underline-offset-4 hover:underline">See all {rows.length} professionals{loc.area ? ` near ${loc.area.name}` : ""} <ArrowRight className="h-4 w-4" aria-hidden /></Link>}
+            {rows.length > 8 && <Link href={seeAll} className="inline-flex min-h-11 items-center gap-1.5 text-base font-semibold underline-offset-4 hover:underline">See all {rows.length} professionals <ArrowRight className="h-4 w-4" aria-hidden /></Link>}
           </div>
           <div className="mt-8" aria-live="polite">
-            {rows.length > 0 ? <ProGrid>{rows.slice(0, 8).map(({ p, km }) => <ProCard key={p.ref} pro={p} km={km} />)}</ProGrid> : (
+            {rows.length > 0 ? <ProGrid>{rows.slice(0, 8).map(({ p }) => <ProCard key={p.ref} pro={p} />)}</ProGrid> : (
               <p className="rounded-card border border-dashed border-border-strong px-6 py-12 text-center text-base text-muted-foreground">No verified professionals are listed for this service yet. Request a quote and the office will arrange one.</p>
             )}
           </div>
@@ -350,11 +336,11 @@ export function FinalCta() {
   return (
     <Section>
       <Container className="max-w-3xl text-center">
-        <h2 className="text-h1">One partner. <Highlight className="inline-block leading-[1.1]">Every property need.</Highlight></h2>
+        <h2 className="text-h1">One partner. <Highlight className="inline-block leading-[1.1]">Every home and property need.</Highlight></h2>
         <p className="mx-auto mt-4 max-w-[48ch] text-lg text-muted-foreground">Tell us what your property needs, and the office takes it from there.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <ButtonLink href="/request-a-quote" variant="accent" size="lg">Request a quote</ButtonLink>
-          <ButtonLink href="#professionals" variant="secondary" size="lg">Find a professional</ButtonLink>
+          <ButtonLink href="/request-a-quote" variant="accent" size="lg">Book a PRO</ButtonLink>
+          <ButtonLink href="/request-a-quote?mode=book" variant="secondary" size="lg">Make a Booking</ButtonLink>
         </div>
         {settings.adminPhone && <div className="mt-6"><ButtonLink href={wa} external variant="link"><MessageCircle className="h-4 w-4" aria-hidden /> Or message us on WhatsApp</ButtonLink></div>}
       </Container>

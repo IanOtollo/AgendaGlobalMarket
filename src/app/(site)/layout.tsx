@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/site/footer";
 import { ScrollToTop } from "@/components/site/scroll-to-top";
 import { WhatsAppFloat } from "@/components/site/whatsapp-float";
 import { Analytics } from "@/components/site/analytics";
+import { SPLASH_GUARD, SplashScreen } from "@/components/site/splash-screen";
 import { getPublicPros, getPublicSettings } from "@/server/public";
 
 export const revalidate = 30; // rebuilt in the background at most this often, so traffic is served from cache
@@ -14,6 +15,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const settings = await getPublicSettings();
   return (
     <SiteProviders pros={pros} settings={settings}>
+      <script dangerouslySetInnerHTML={{ __html: SPLASH_GUARD }} />
+      <SplashScreen />
       <div className="site flex min-h-screen flex-col bg-background text-foreground">
         <a href="#main" className="sr-only z-[80] rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
         <SiteHeader />

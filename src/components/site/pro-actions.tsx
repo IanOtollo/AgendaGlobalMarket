@@ -7,7 +7,7 @@ import { track } from "@/lib/analytics";
 import { digits } from "@/lib/utils";
 import { Button, ButtonLink } from "@/components/ds/button";
 import { Pill } from "@/components/ds/primitives";
-import { useLocation, useSiteData, useTrades } from "./providers";
+import { useSiteData, useTrades } from "./providers";
 import type { PublicPro } from "@/lib/types";
 
 /** Records the view for analytics. Renders nothing. */
@@ -34,17 +34,6 @@ export function ShareButton({ title, path }: { title: string; path: string }) {
   );
 }
 
-/** "Serves your area" when the visitor's saved position is inside the professional's service radius. */
-export function ServesYou({ pro }: { pro: PublicPro }) {
-  const loc = useLocation();
-  if (!loc.hasLocation || !loc.coords || pro.serviceRadiusKm == null) return null;
-  const R = 6371, rad = (d: number) => (d * Math.PI) / 180;
-  const dLat = rad(pro.lat - loc.coords.lat), dLng = rad(pro.lng - loc.coords.lng);
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(loc.coords.lat)) * Math.cos(rad(pro.lat)) * Math.sin(dLng / 2) ** 2;
-  const km = 2 * R * Math.asin(Math.sqrt(a));
-  return km <= pro.serviceRadiusKm ? <Pill tone="success"><Check className="h-3.5 w-3.5" aria-hidden /> Serves your area</Pill> : <Pill>About {Math.round(km)} km from you</Pill>;
-}
-
 /**
  * How a customer reaches the office about THIS professional. There is one office number for everyone, so the two actions are:
  * WhatsApp the office about this professional (the message names them), or call the office. The professional's own number is never
@@ -57,7 +46,7 @@ export function ContactPanel({ pro, phone }: { pro: PublicPro; phone: string }) 
   const first = pro.name.split(" ")[0];
   const quote = `/request-a-quote?service=${categorySlug(pro.category)}`;
   // The message names this professional, so the office knows exactly who the customer is asking about.
-  const draft = encodeURIComponent(`Hi, I'd like to book ${pro.name} (${pro.category}, ref ${pro.ref}) in ${pro.area}.`);
+  const draft = encodeURIComponent(`Hi, I'd like to book ${pro.name} (${pro.category}, ref ${pro.ref}).`);
   // Both actions always show. With no office number set yet, WhatsApp still opens with the draft (the person picks the contact) and
   // Call stays inactive until the number is added in Settings.
   const wa = tel ? `https://wa.me/${digits(tel)}?text=${draft}` : `https://wa.me/?text=${draft}`;

@@ -6,7 +6,7 @@ export const FAQ_HOME = [
   { q: "How is the price decided?", a: "The office agrees a price or estimate with you before work starts. If the job needs more work, you are told first and nothing extra goes ahead without your agreement." },
   { q: "Can I cancel or reschedule?", a: "Yes. It is free if you tell us at least 4 hours before the appointment. After that a call-out fee may apply. Read the cancellations and refunds policy for the details." },
   { q: "What if I'm not happy with the work?", a: "Contact us within 7 days of completion. We review the job with the professional and, where the work was not up to standard, arrange for it to be put right." },
-  { q: "How do you use my location?", a: "Only to list the nearest professionals first. It stays on your device and is never sent to the professional or stored on our servers." },
+  { q: "Will I know where the professional is based?", a: "No. Only the office knows where our professionals are based. We assign the right person to your job and confirm when they will arrive." },
 ];
 
 export const FAQ_HELP = [
@@ -15,7 +15,7 @@ export const FAQ_HELP = [
     FAQ_HOME[1],
     FAQ_HOME[2],
     { q: "Do I need an account?", a: "No. You do not need an account to book. Message or call the office and we take it from there." },
-    { q: "Which areas do you cover?", a: "Our professionals are based across Nairobi. Each profile shows the area they are based in, and you can browse by area on the services page." },
+    { q: "Which areas do you cover?", a: "We serve Nairobi. Tell us where the job is when you book, and the office assigns a verified professional for it." },
   ] },
   { title: "Prices and changes", items: [FAQ_HOME[3], FAQ_HOME[4], FAQ_HOME[5]] },
   { title: "Ratings and your information", items: [

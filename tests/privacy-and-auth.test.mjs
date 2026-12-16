@@ -20,7 +20,7 @@ const last9 = (s) => digits(s).slice(-9);
 
 // Phone-number shapes: +country numbers, 00-prefixed numbers, Kenyan 07xx/01xx numbers, formatted +254 7xx xxx xxx.
 const PHONE = /(?<![\d.])(?:\+|00)\d[\d \-]{8,14}\d(?!\d)|(?<![\d+])0[17]\d{8}(?!\d)|\+?254[\s-]?\d{3}[\s-]?\d{6}/g;
-const PUBLIC_KEYS = new Set(["ref", "slug", "name", "category", "area", "areaSlug", "lat", "lng", "years", "qualifications", "rating", "photo", "gallery", "fromPrice", "availability", "serviceRadiusKm", "bio", "reviews", "verified"]);
+const PUBLIC_KEYS = new Set(["ref", "slug", "name", "category", "years", "qualifications", "rating", "photo", "gallery", "fromPrice", "availability", "bio", "reviews", "verified"]);
 
 let cookie = "";
 let adminLine = "";
@@ -51,11 +51,12 @@ function assertClean(label, body) {
   for (const s of sentinels) assert.ok(!body.includes(s), `${label} leaks private value "${s}"`);
   // "0123456789" is a digit alphabet inside framework polyfills, not a phone number.
   const phones = [...body.matchAll(PHONE)].map((m) => m[0]).filter((ph) => digits(ph) !== "0123456789");
-  for (const ph of phones) assert.equal(last9(ph), last9(adminLine), `${label} contains a phone number that is not the public admin line: ${ph}`);
+  const OFFICE = [last9(adminLine), "186055099", "785967880"]; // the two public office lines
+  for (const ph of phones) assert.ok(OFFICE.includes(last9(ph)), `${label} contains a phone number that is not the public admin line: ${ph}`);
 }
 
 const PUBLIC_PAGES = [
-  "/", "/services", "/services/plumbing", "/services/plumbing/kilimani", "/pros/daniel-mwangi", "/how-it-works", "/trust-and-safety",
+  "/", "/services", "/services/plumbing", "/pros/daniel-mwangi", "/how-it-works", "/trust-and-safety",
   "/become-a-pro", "/about", "/contact", "/help", "/legal/terms", "/legal/privacy", "/legal/cookies", "/legal/pro-agreement",
   "/legal/cancellation-refunds", "/legal/acceptable-use", "/accessibility", "/login", "/rate/w3", "/sitemap.xml", "/robots.txt", "/this-page-does-not-exist",
 ];

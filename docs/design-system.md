@@ -16,7 +16,7 @@ Public site (`.site`) values; the admin `:root` values differ slightly (noted in
 | `--brand` | 45 100% 51% | `#FFC105` | yellow: CTA fills, marks |
 | `--muted` | 220 16% 96% | `#F3F4F6` | tinted sections, chips |
 | `--muted-foreground` | 220 10% 38% | `#575E6B` | secondary text |
-| `--border` | 220 14% 88% | `#DCDFE5` | hairlines |
+| `--border` | 222 62% 16% | `#101F42` | hairlines: navy on the public site (client request, Dec 2026) |
 | `--success` | 152 60% 36% | `#25935F` | status |
 | `--warning` | 32 95% 44% | `#DB7706` | status |
 | `--info` | 217 80% 52% | `#236EE7` | status (mapped to verified) |
@@ -30,7 +30,7 @@ Public site (`.site`) values; the admin `:root` values differ slightly (noted in
 | `--surface` | `--card` | `#FFFFFF` |
 | `--surface-muted` | `--muted` | `#F3F4F6` |
 | `--border` | `--border` (decorative hairlines only) | `#DCDFE5` |
-| `--border-strong` | derived (form controls, 3:1) | `#788191` |
+| `--border-strong` | 222 62% 16% (public site) | `#101F42` |
 | `--text` | `--foreground` | `#0F1729` |
 | `--text-muted` | `--muted-foreground` | `#575E6B` |
 | `--text-subtle` | derived; decorative or large text only | `#788191` |

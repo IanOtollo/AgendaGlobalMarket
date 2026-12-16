@@ -42,7 +42,8 @@
   --primary-foreground: 0 0% 98%;
   --muted: 220 16% 96%;            /* --surface-muted */
   --muted-foreground: 220 10% 38%; /* --text-muted */
-  --border: 220 14% 88%;           /* decorative hairlines only */
+  --border: 222 62% 16%;           /* lines: the brand navy (client brief), same as --ink */
+  --border-strong: 222 62% 16%;    /* form-control borders and rules: navy too */
 }
 
 /* The public site is always light: white surfaces, navy and yellow. (No dark theme, so it looks the same on every device.) */
@@ -87,3 +88,7 @@ h1, h2, h3 { @apply tracking-tight leading-tight; }
 
 /* The logo comes in two transparent versions: original colours for light surfaces, and navy turned white for dark ones. */
 .logo-on-dark { display: none; }
+
+/* Opening splash: hidden before paint for visitors who saw it recently (see splash-screen.tsx); page does not scroll while it shows. */
+html[data-splash="off"] #splash { display: none; }
+html.splash-lock { overflow: hidden; }

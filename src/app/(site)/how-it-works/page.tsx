@@ -9,7 +9,7 @@ export const revalidate = 30; // rebuilt in the background at most this often, s
 const STEPS = [
   { t: "Tell us what you need", d: "Choose a service, say where the job is, describe it and add photographs. You can request a quotation or book a visit for a day that suits you, on the website or on WhatsApp. You do not need an account." },
   { t: "We assess and quote", d: "The office reviews your request and photos, then agrees the price or estimate with you before any work starts. Nothing begins until you agree." },
-  { t: "We assign a verified professional", d: "We choose a professional who has been vetted by the office, matched by trade, area and availability, and check they are free so they are never double-booked. You never need to negotiate with the professional directly." },
+  { t: "We assign a verified professional", d: "We choose a professional who has been vetted by the office, matched by trade and availability, and check they are free so they are never double-booked. You never need to negotiate with the professional directly." },
   { t: "The work is done and documented", d: "The professional arrives at the agreed time and records the service and any parts used. If the job needs more work than expected, you are told first and nothing extra goes ahead without your agreement." },
   { t: "You rate the job", d: "When the job is complete we send you a link to rate the professional. Only customers whose job was completed can leave a rating. If anything is not right, the office puts it right." },
 ];

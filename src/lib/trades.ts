@@ -1,6 +1,6 @@
 import {
   Armchair, BrickWall, Bug, Droplets, Drill, Fan, Flame, Hammer, Home, KeyRound, Lightbulb, PaintRoller, Ruler, ShowerHead,
-  Shield, Shirt, Sparkles, Sprout, Sun, Truck, Wrench, Zap, BedDouble, PawPrint, Warehouse, Wind, type LucideIcon,
+  Shield, Shirt, Sparkles, Blinds, Sofa, Sprout, Sun, Truck, Wrench, Zap, BedDouble, PawPrint, Warehouse, Wind, type LucideIcon,
 } from "lucide-react";
 import { slugify } from "./slug";
 import type { Trade } from "./types";
@@ -21,6 +21,8 @@ export const DEFAULT_TRADES: Trade[] = [
   { id: "t-bedbug", name: "Bedbug Removal", noun: "Bedbug removal technicians", icon: "bed", blurb: "Thorough bedbug elimination for homes, hotels and institutions." },
   { id: "t-pet", name: "Pet Control", noun: "Pet control technicians", icon: "paw", blurb: "Humane control of fleas, ticks and unwanted animals around your property." },
   { id: "t-moving", name: "Moving & Storage", noun: "Movers", icon: "truck", blurb: "Careful moving for homes and offices, with storage when you need it." },
+  { id: "t-curtains", name: "Curtains & Draping", noun: "Curtain and draping specialists", icon: "blinds", blurb: "Curtains and drapery made, fitted and hung to suit your home or office." },
+  { id: "t-cushions", name: "Cushions & Seat Repairs", noun: "Upholstery and seat repair specialists", icon: "sofa", blurb: "Worn cushions and seats repaired, refilled and made comfortable again." },
 ];
 
 /** Icons an admin can pick for a trade (stored by key, so the list can grow without touching saved data). */
@@ -34,6 +36,7 @@ export const TRADE_ICONS: Record<string, { Icon: LucideIcon; label: string }> = 
   armchair: { Icon: Armchair, label: "Furniture" }, shield: { Icon: Shield, label: "Security" },
   sun: { Icon: Sun, label: "Solar" }, shirt: { Icon: Shirt, label: "Laundry" },
   wind: { Icon: Wind, label: "Fumigation" }, bed: { Icon: BedDouble, label: "Bed" }, paw: { Icon: PawPrint, label: "Pets" }, warehouse: { Icon: Warehouse, label: "Storage" },
+  blinds: { Icon: Blinds, label: "Curtains" }, sofa: { Icon: Sofa, label: "Seating" },
 };
 export const iconOf = (key?: string): LucideIcon => TRADE_ICONS[key ?? ""]?.Icon ?? Wrench;
 
@@ -52,6 +55,7 @@ const EDITORIAL: Record<string, string[]> = {
   "Solar Water & Energy": ["Plumbing", "Electrical"], "Specialised Cleaning": ["Laundry", "Bedbug Removal"], Laundry: ["Specialised Cleaning", "Bedbug Removal"],
   Fumigation: ["Pest Control", "Bedbug Removal"], "Pest Control": ["Fumigation", "Pet Control"], "Bedbug Removal": ["Fumigation", "Specialised Cleaning"],
   "Pet Control": ["Pest Control", "Specialised Cleaning"], "Moving & Storage": ["Specialised Cleaning", "Laundry"],
+  "Curtains & Draping": ["Cushions & Seat Repairs", "Specialised Cleaning"], "Cushions & Seat Repairs": ["Curtains & Draping", "Specialised Cleaning"],
 };
 export function relatedOf(name: string, trades: { name: string }[]): string[] {
   const names = trades.map((t) => t.name);

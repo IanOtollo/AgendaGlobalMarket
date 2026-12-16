@@ -5,7 +5,7 @@ import { FAQ_HELP } from "@/lib/faq";
 import { JsonLd, faqLd } from "@/lib/schema";
 import { getPublicSettings } from "@/server/public";
 
-export const metadata: Metadata = { title: "FAQ", description: "Answers about booking, prices, cancellations, ratings, your location and joining as a professional.", alternates: { canonical: "/help" } };
+export const metadata: Metadata = { title: "FAQ", description: "Answers about booking, prices, cancellations, ratings, privacy and joining as a professional.", alternates: { canonical: "/help" } };
 export const revalidate = 30; // rebuilt in the background at most this often, so traffic is served from cache
 
 export default async function Page() {

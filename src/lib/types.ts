@@ -20,15 +20,14 @@ export type Provider = {
 // What the public website is allowed to know about a professional. Built by a strict whitelist in
 // src/server/public.ts. Never add phones, emails, ID numbers, addresses, customers or work orders here.
 export type PublicPro = {
-  ref: string; slug: string; name: string; category: string; area: string; areaSlug: string;
-  lat: number; lng: number; // the base area's centre, or the admin's pin rounded to about 1 km. Never a precise location
+  ref: string; slug: string; name: string; category: string; // a pro's location is private: never part of the public model
   years: number; qualifications: string[]; rating: { avg: number; count: number; dist: number[] }; // dist = how many 1 to 5 star ratings
-  photo?: string; gallery?: string[]; fromPrice?: number; availability?: "today" | "week" | "booked"; serviceRadiusKm?: number;
+  photo?: string; gallery?: string[]; fromPrice?: number; availability?: "today" | "week" | "booked";
   bio?: string;
   verified: { on?: string; checks: string[] }; // every pro on the public site is verified; this says what was confirmed
   reviews: { stars: number; comment: string; month: string }[]; // comments only, no customer names
 };
-export type PublicSettings = { businessName: string; adminPhone: string; trades: Trade[]; areas: ServiceArea[] };
+export type PublicSettings = { businessName: string; adminPhone: string; phones: { label: string; number: string }[]; trades: Trade[]; areas: ServiceArea[] };
 export type Customer = { id: string; name: string; phone: string; address: string };
 // Where a request came from: a plain enquiry, a quotation request, an appointment booking, a corporate enquiry, or a pro applying to join.
 export type RequestKind = "enquiry" | "quote" | "booking" | "corporate" | "application";

@@ -21,7 +21,7 @@ export default async function ServicesPage() {
         <Container>
           <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Services" }]} />
           <h1 className="mt-4 text-h1">All services</h1>
-          <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">{total} {total === 1 ? "professional" : "professionals"} across our services. Pick a service, or search by name or area.</p>
+          <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">{total} {total === 1 ? "professional" : "professionals"} across our services. Pick a service, or search by name.</p>
           <div className="mt-8"><CategoryRail /></div>
         </Container>
       </Section>

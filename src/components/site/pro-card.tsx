@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import { navigateWithTransition } from "@/lib/view-transition";
 import { ArrowRight, BadgeCheck, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { kmLabel } from "@/lib/location";
 import { ProfileGlyph } from "./profile-glyph";
 import { track } from "@/lib/analytics";
 import { Pill, Skeleton } from "@/components/ds/primitives";
 import type { PublicPro } from "@/lib/types";
-
+
+
 
 const AVAIL = {
   today: { label: "Available today", tone: "success" as const },
@@ -46,7 +46,7 @@ export function RatingLine({ pro }: { pro: PublicPro }) {
   );
 }
 
-export function ProCard({ pro, km, variant = "default", selected }: { pro: PublicPro; km?: number | null; variant?: "default" | "compact"; selected?: boolean }) {
+export function ProCard({ pro, variant = "default", selected }: { pro: PublicPro; variant?: "default" | "compact"; selected?: boolean }) {
   const router = useRouter();
   const avail = pro.availability ? AVAIL[pro.availability] : null;
   const href = `/pros/${pro.slug}`;
@@ -59,8 +59,8 @@ export function ProCard({ pro, km, variant = "default", selected }: { pro: Publi
         <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg"><ProAvatar pro={pro} size="sm" /></div>
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-base font-semibold">{pro.name}</h3>
-          <p className="truncate text-small text-muted-foreground">{pro.category} · {pro.area}</p>
-          <p className="mt-1 flex items-center gap-2 text-small"><RatingLine pro={pro} />{km != null && <span className="text-muted-foreground">{kmLabel(km)}</span>}</p>
+          <p className="truncate text-small text-muted-foreground">{pro.category}</p>
+          <p className="mt-1 flex items-center gap-2 text-small"><RatingLine pro={pro} /></p>
         </div>
       </Link>
     );
@@ -77,10 +77,9 @@ export function ProCard({ pro, km, variant = "default", selected }: { pro: Publi
       <div className="flex flex-1 flex-col p-2.5 sm:p-3.5">
         <h3 className="break-words text-[15px] font-semibold leading-snug">{pro.name}</h3>
         <VerifiedBadge className="mt-0.5" />
-        <p className="break-words text-[13px] leading-snug text-muted-foreground sm:text-sm">{pro.category} · {pro.area}</p>
+        <p className="break-words text-[13px] leading-snug text-muted-foreground sm:text-sm">{pro.category}</p>
         <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] sm:mt-2 sm:text-sm">
           <RatingLine pro={pro} />
-          {km != null && <><span aria-hidden className="text-muted-foreground">·</span><span className="text-muted-foreground">{kmLabel(km)} away</span></>}
         </p>
         <p className="mb-2.5 mt-1 text-[13px] text-muted-foreground sm:mb-3 sm:text-sm">{pro.years} {pro.years === 1 ? "year" : "years"} experience</p>
         <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-2 sm:gap-3 sm:pt-2.5">

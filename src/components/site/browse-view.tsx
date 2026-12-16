@@ -2,10 +2,7 @@
 import { Select } from "@/components/ui/select";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { MapPin, MessageCircle, SlidersHorizontal, X } from "lucide-react";
-import { AREA_BY_SLUG, AREA_LIST } from "@/lib/areas";
-import { distanceKm } from "@/lib/geo";
-import { RADII } from "@/lib/location";
+import { MessageCircle, SlidersHorizontal, X } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { cn, digits } from "@/lib/utils";
 import { Button, ButtonLink } from "@/components/ds/button";
@@ -13,13 +10,13 @@ import { Chip } from "@/components/ds/primitives";
 import { Sheet } from "@/components/ds/sheet";
 import { ProCard, ProGrid } from "./pro-card";
 import { kes } from "@/lib/kes";
-import { useLocation, useSiteData } from "./providers";
+import { useSiteData } from "./providers";
 import type { PublicPro } from "@/lib/types";
 
 const PAGE = 12;
-type Sort = "nearest" | "top" | "price" | "experience";
+type Sort = "top" | "price" | "experience";
 const SORTS: { value: Sort; label: string }[] = [
-  { value: "nearest", label: "Nearest" }, { value: "top", label: "Top rated" }, { value: "price", label: "Lowest price" }, { value: "experience", label: "Most experienced" },
+  { value: "top", label: "Top rated" }, { value: "price", label: "Lowest price" }, { value: "experience", label: "Most experienced" },
 ];
 
 function useDebounced<T>(value: T, ms: number) {
@@ -30,22 +27,19 @@ function useDebounced<T>(value: T, ms: number) {
 
 /**
  * Filterable list of professionals. ALL filter state lives in the URL (shareable, back-button safe) and never contains
- * coordinates: distance uses an area slug, or the visitor's position kept in memory.
- * `category` / `areaLock` fix the trade or area for category and SEO landing pages.
+ * coordinates. Where a pro is based is private, so there is no area or distance filter.
+ * `category` fixes the trade for category pages.
  */
-export function BrowseView({ category, areaLock }: { category?: string; areaLock?: string }) {
+export function BrowseView({ category }: { category?: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
   const { pros, settings } = useSiteData();
-  const loc = useLocation();
   const [pending, start] = useTransition();
   const [sheet, setSheet] = useState(false);
   const [shown, setShown] = useState(PAGE);
   const sentinel = useRef<HTMLDivElement>(null);
 
-  const areaSlug = areaLock ?? sp.get("area") ?? "";
-  const radiusParam = Number(sp.get("radius")) || 0;
   const ratingMin = Number(sp.get("rating")) || 0;
   const avail = sp.get("avail") ?? "";
   const q = sp.get("q") ?? "";
@@ -82,27 +76,22 @@ export function BrowseView({ category, areaLock }: { category?: string; areaLock
   const priceLo = Number.isFinite(pMin) && priceBounds ? pMin : priceBounds?.min ?? 0;
   const priceHi = Number.isFinite(pMax) && priceBounds ? pMax : priceBounds?.max ?? 0;
 
-  // Where "near" is measured from: a chosen area, else the visitor's saved location. Never sent anywhere.
-  const ref = areaSlug && AREA_BY_SLUG[areaSlug] ? AREA_BY_SLUG[areaSlug] : loc.hasLocation ? loc.coords : null;
-  const refName = areaSlug && AREA_BY_SLUG[areaSlug] ? AREA_BY_SLUG[areaSlug].name : loc.hasLocation ? loc.area?.name : null;
-  const sort: Sort = (SORTS.find((s) => s.value === sp.get("sort"))?.value) ?? (ref ? "nearest" : "top");
+  const sort: Sort = (SORTS.find((s) => s.value === sp.get("sort"))?.value) ?? "top";
 
   const rows = useMemo(() => {
     const t = q.trim().toLowerCase();
     const list = base
-      .map((p) => ({ p, km: ref ? distanceKm(ref, p) : null }))
-      .filter(({ p, km }) =>
-        (!t || [p.name, p.category, p.area, ...p.qualifications].some((s) => s.toLowerCase().includes(t))) &&
-        (!radiusParam || km == null || km <= radiusParam) &&
+      .map((p) => ({ p }))
+      .filter(({ p }) =>
+        (!t || [p.name, p.category, ...p.qualifications].some((s) => s.toLowerCase().includes(t))) &&
         (!ratingMin || (p.rating.count > 0 && p.rating.avg >= ratingMin)) &&
         (!avail || (avail === "today" ? p.availability === "today" : p.availability === "today" || p.availability === "week")) &&
         (!sp.get("price") || (p.fromPrice != null && p.fromPrice >= priceLo && p.fromPrice <= priceHi)));
     const top = (a: PublicPro, b: PublicPro) => b.rating.avg - a.rating.avg || b.rating.count - a.rating.count || b.years - a.years;
     return list.sort((a, b) =>
-      sort === "nearest" && a.km != null && b.km != null ? a.km - b.km :
-      sort === "price" ? (a.p.fromPrice ?? Infinity) - (b.p.fromPrice ?? Infinity) :
+            sort === "price" ? (a.p.fromPrice ?? Infinity) - (b.p.fromPrice ?? Infinity) :
       sort === "experience" ? b.p.years - a.p.years : top(a.p, b.p));
-  }, [base, ref, q, radiusParam, ratingMin, avail, sp, priceLo, priceHi, sort]);
+  }, [base, q, ratingMin, avail, sp, priceLo, priceHi, sort]);
 
   useEffect(() => setShown(PAGE), [rows.length, sort, category]);
   useEffect(() => {
@@ -114,42 +103,18 @@ export function BrowseView({ category, areaLock }: { category?: string; areaLock
   }, [rows.length]);
 
   const activeChips: { label: string; clear: Record<string, string | null> }[] = [];
-  if (!areaLock && areaSlug && AREA_BY_SLUG[areaSlug]) activeChips.push({ label: AREA_BY_SLUG[areaSlug].name, clear: { area: null } });
-  if (radiusParam) activeChips.push({ label: `Within ${radiusParam} km`, clear: { radius: null } });
   if (ratingMin) activeChips.push({ label: `${ratingMin}+ rating`, clear: { rating: null } });
   if (avail) activeChips.push({ label: avail === "today" ? "Available today" : "Available this week", clear: { avail: null } });
   if (sp.get("price")) activeChips.push({ label: `${kes(priceLo)} to ${kes(priceHi)}`, clear: { price: null } });
   if (q) activeChips.push({ label: `“${q}”`, clear: { q: null } });
-  const clearAll = () => update({ area: areaLock ? null : null, radius: null, rating: null, avail: null, price: null, q: null });
+  const clearAll = () => update({ rating: null, avail: null, price: null, q: null });
 
   const trade = category ? category.toLowerCase() : "professional";
-  const heading = `${rows.length} ${rows.length === 1 ? trade : trade === "professional" ? "professionals" : `${trade} pros`}${refName ? ` near ${refName}` : " in Nairobi"}`;
-  const wa = `https://wa.me/${digits(settings.adminPhone)}?text=${encodeURIComponent(`Hi, I'm looking for ${category ? `a ${category.toLowerCase()} professional` : "a professional"}${refName ? ` near ${refName}` : ""}.`)}`;
-  const nextRadius = RADII.find((r) => r > (radiusParam || 0));
+  const heading = `${rows.length} ${rows.length === 1 ? trade : trade === "professional" ? "professionals" : `${trade} pros`}${" in our network"}`;
+  const wa = `https://wa.me/${digits(settings.adminPhone)}?text=${encodeURIComponent(`Hi, I'm looking for ${category ? `a ${category.toLowerCase()} professional` : "a professional"}.`)}`;
 
   const panel = (
     <div className="space-y-7">
-      {!areaLock && (
-        <fieldset>
-          <legend className="text-[15px] font-semibold">Area</legend>
-          <label className="sr-only" htmlFor="area-select">Area</label>
-          <Select id="area-select" value={areaSlug} onChange={(e) => update({ area: e.target.value || null })} className="mt-2 h-11 w-full rounded-lg border border-border-strong bg-card px-3 text-[15px]">
-            <option value="">{loc.hasLocation && loc.area ? `Near ${loc.area.name} (my location)` : "All of Nairobi"}</option>
-            {AREA_LIST.map((a) => <option key={a.slug} value={a.slug}>{a.name}</option>)}
-          </Select>
-        </fieldset>
-      )}
-      <fieldset>
-        <legend className="text-[15px] font-semibold">Distance</legend>
-        {ref ? (
-          <div className="mt-2 flex flex-wrap gap-2">
-            <Chip selected={!radiusParam} onClick={() => update({ radius: null })}>Any</Chip>
-            {RADII.map((r) => <Chip key={r} selected={radiusParam === r} onClick={() => update({ radius: String(r) })}>{r} km</Chip>)}
-          </div>
-        ) : (
-          <p className="mt-2 text-[15px] text-muted-foreground">Choose an area, or <button onClick={loc.openSheet} className="font-medium text-foreground underline underline-offset-4">set your location</button>, to filter by distance.</p>
-        )}
-      </fieldset>
       <fieldset>
         <legend className="text-[15px] font-semibold">Rating</legend>
         <div className="mt-2 flex flex-wrap gap-2">
@@ -183,7 +148,7 @@ export function BrowseView({ category, areaLock }: { category?: string; areaLock
     <label className="flex items-center gap-2 text-[15px]">
       <span className="text-muted-foreground">Sort</span>
       <Select value={sort} onChange={(e) => update({ sort: e.target.value })} className="h-11 rounded-lg border border-border-strong bg-card px-3 text-[15px] font-medium">
-        {SORTS.map((s) => <option key={s.value} value={s.value} disabled={s.value === "nearest" && !ref}>{s.label}</option>)}
+        {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
       </Select>
     </label>
   );
@@ -222,18 +187,11 @@ export function BrowseView({ category, areaLock }: { category?: string; areaLock
             <li><button onClick={clearAll} className="min-h-10 px-2 text-[15px] font-medium underline underline-offset-4">Clear all</button></li>
           </ul>
         )}
-        {!ref && (
-          <p className="mt-4 flex flex-wrap items-center gap-2 rounded-lg bg-muted px-4 py-3 text-[15px]">
-            <MapPin className="h-4 w-4 shrink-0" aria-hidden /> Showing top-rated first.
-            <button onClick={loc.openSheet} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Show pros closest to you</button>
-          </p>
-        )}
-
         <div className={cn("mt-6 transition-opacity duration-150", (pending || qDraft !== q) && "opacity-60")} aria-busy={pending}>
           {rows.length > 0 ? (
             <>
               <ProGrid className="sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {rows.slice(0, shown).map(({ p, km }) => <ProCard key={p.ref} pro={p} km={ref ? km : null} />)}
+                {rows.slice(0, shown).map(({ p }) => <ProCard key={p.ref} pro={p} />)}
               </ProGrid>
               <div ref={sentinel} aria-hidden className="h-px" />
               <p className="mt-6 text-center text-[15px] text-muted-foreground" aria-live="polite">Showing {Math.min(shown, rows.length)} of {rows.length}</p>
@@ -241,10 +199,9 @@ export function BrowseView({ category, areaLock }: { category?: string; areaLock
             </>
           ) : (
             <div className="rounded-card border border-dashed border-border-strong px-6 py-14 text-center" role="status">
-              <h3 className="text-h3">No {trade === "professional" ? "professionals" : `${trade} pros`}{radiusParam ? ` within ${radiusParam} km` : " match these filters"}.</h3>
+              <h3 className="text-h3">No {trade === "professional" ? "professionals" : `${trade} pros`}{" match these filters"}.</h3>
               <p className="mx-auto mt-2 max-w-md text-base text-muted-foreground">Try widening your search, or message us and we will arrange one for you.</p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
-                {radiusParam > 0 && nextRadius && <Button variant="primary" onClick={() => update({ radius: String(nextRadius) })}>Expand to {nextRadius} km</Button>}
                 {activeChips.length > 0 && <Button variant="secondary" onClick={clearAll}>Clear filters</Button>}
                 {settings.adminPhone && <ButtonLink href={wa} external variant="accent"><MessageCircle className="h-4 w-4" aria-hidden /> Message us</ButtonLink>}
               </div>

@@ -2,8 +2,19 @@
 export const BRAND = {
   name: "One Agenda Global Market",
   tagline: "One Agenda. One World. One Market.",
-  email: "info@agendaglobalmarket.co.ke",
-  website: "www.agendaglobalmarket.co.ke",
+  // The three office mailboxes. `email` (service@) is the general one used in legal text and on invoices.
+  email: "service@oneagendaglobalmarkets.com",
+  emails: [
+    { label: "Services", address: "service@oneagendaglobalmarkets.com" },
+    { label: "Administration", address: "administration@oneagendaglobalmarkets.com" },
+    { label: "Finance", address: "finance@oneagendaglobalmarkets.com" },
+  ],
+  website: "oneagendaglobalmarkets.com",
+  // The two office lines. Customers call or WhatsApp either one; a pro's own number is never shown.
+  phones: [
+    { label: "Safaricom", number: "+254186055099" },
+    { label: "Airtel", number: "+254785967880" },
+  ],
 };
 
 export const CATEGORIES = ["Plumbing", "Carpentry", "Masonry", "Electrical", "Painting"] as const;

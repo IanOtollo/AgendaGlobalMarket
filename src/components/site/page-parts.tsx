@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { MessageCircle, Phone } from "lucide-react";
 import { Breadcrumbs, Container, Section } from "@/components/ds/primitives";
 import { ButtonLink } from "@/components/ds/button";
-import { waUrl } from "@/lib/contact";
+import { display, waUrl } from "@/lib/contact";
+import { BRAND } from "@/lib/config";
 import { JsonLd, breadcrumbLd } from "@/lib/schema";
 
 /** Standard page header: breadcrumbs, H1, one-line lead. */
@@ -26,10 +27,10 @@ export function ContactCta({ phone, title = "Ready to book?", message = "Hi, I'd
   return (
     <Section className="on-dark bg-inverse text-inverse-foreground">
       <Container className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
-        <div><h2 className="text-h2">{title}</h2><p className="mt-2 text-base text-inverse-foreground/75">Message the office or call. One number for everything.</p></div>
+        <div><h2 className="text-h2">{title}</h2><p className="mt-2 text-base text-inverse-foreground/75">Message the office on WhatsApp or call either line.</p></div>
         <div className="flex flex-wrap gap-3">
           <ButtonLink href={waUrl(phone, message)} external variant="accent" size="lg"><MessageCircle className="h-5 w-5" aria-hidden /> WhatsApp us</ButtonLink>
-          <ButtonLink href={`tel:${phone}`} variant="secondary" size="lg" className="!border-inverse-foreground/40 !bg-transparent !text-inverse-foreground hover:!bg-inverse-foreground/10"><Phone className="h-5 w-5" aria-hidden /> {phone}</ButtonLink>
+          {BRAND.phones.map((p) => <ButtonLink key={p.number} href={`tel:${p.number}`} variant="secondary" size="lg" className="!border-inverse-foreground/40 !bg-transparent !text-inverse-foreground hover:!bg-inverse-foreground/10"><Phone className="h-5 w-5" aria-hidden /> {p.label} {display(p.number)}</ButtonLink>)}
         </div>
       </Container>
     </Section>

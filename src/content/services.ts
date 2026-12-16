@@ -65,6 +65,14 @@ const D: Record<string, ServiceDetail> = {
     title: "Moving & Storage",
     solutions: ["Home and apartment moves", "Office and commercial relocation", "Careful packing, loading and unloading", "Short and long-term storage"],
   },
+  "Curtains & Draping": {
+    title: "Curtains & Draping",
+    solutions: ["Curtain and drapery making", "Measuring, fitting and hanging", "Curtain rails and tracks", "Alterations and repairs", "For homes, offices and institutions"],
+  },
+  "Cushions & Seat Repairs": {
+    title: "Cushions & Seat Repairs", image: "/images/services/laundry-upholstery.jpg",
+    solutions: ["Cushion repair, refilling and making", "Sofa and seat repairs", "Re-covering and upholstery fixes", "Office and home seating"],
+  },
 };
 
 export const serviceDetail = (tradeName: string): ServiceDetail | undefined => D[tradeName];
