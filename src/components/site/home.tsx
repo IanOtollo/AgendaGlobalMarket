@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, BadgeCheck, Building2, CalendarClock, FileText, MessageCircle, Sparkles, Star } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Award, BadgeCheck, Building2, CalendarClock, Clock, FileText, HardHat, LayoutGrid, MessageCircle, Sparkles, Star, ThumbsUp } from "lucide-react";
 import { tradeBySlug, iconOf } from "@/lib/trades";
 import { digits } from "@/lib/utils";
 import { track } from "@/lib/analytics";
@@ -101,39 +101,53 @@ export function Positioning() {
   );
 }
 
-/** The four service divisions, as the client wrote them. Each opens its own page and has its own enquiry. */
+/**
+ * The four service divisions. One card each, all built the same way so they scan quickly: photo, letter, name, the client's tagline, the
+ * services inside as links (each goes straight to that service), and one clear button. The whole card opens the division page.
+ */
 export function ServicesGrid() {
+  const trades = useTrades();
   return (
     <Section className="!pb-12 md:!pb-16" aria-labelledby="svc-h">
       <Container>
         <Label n="01">Our services</Label>
-        <h2 id="svc-h" className="mt-4 text-h2">Every home and property need</h2>
-        <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">{COPY.servicesIntro}</p>
-        <Reveal as="ul" className="mt-10 grid gap-6 md:grid-cols-2">
-          {DIVISIONS.map((d) => (
-            <Item as="li" key={d.slug} className="flex">
-              <article className="flex w-full flex-col overflow-hidden rounded-card border border-border bg-card">
-                <Link href={`/divisions/${d.slug}`} onClick={() => track("category_selected", { division: d.name, from: "home" })} className="group relative block aspect-[16/9] overflow-hidden bg-inverse">
-                  <Image src={d.image} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-500 ease-ui group-hover:scale-[1.03]" />
-                  <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-inverse/80 to-transparent" />
-                  <span className="absolute bottom-3 left-4 flex h-9 w-9 items-center justify-center rounded-full bg-brand text-base font-bold text-on-accent" aria-hidden>{d.letter}</span>
-                </Link>
-                <div className="flex flex-1 flex-col p-6 sm:p-8">
-                  <h3 className="text-h3"><Link href={`/divisions/${d.slug}`} className="hover:underline">{d.name}</Link></h3>
-                  <p className="mt-2 text-base font-medium text-muted-foreground">{d.tagline}</p>
-                  <ul className="mt-5 space-y-2 text-[15px]">
-                    {d.groups.flatMap((g) => (g.title ? [g.title.replace(/^\d\.\s*/, "")] : g.items.slice(0, 4))).map((t) => (
-                      <li key={t} className="flex gap-2.5"><span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />{t.replace(/\.$/, "")}</li>
-                    ))}
-                  </ul>
-                  <div className="mt-auto flex flex-wrap gap-3 pt-6">
-                    <ButtonLink href={`/divisions/${d.slug}`} variant="primary">View services <ArrowRight className="h-4 w-4" aria-hidden /></ButtonLink>
-                    <ButtonLink href={`/divisions/${d.slug}#request`} variant="accent">Request a quote</ButtonLink>
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 id="svc-h" className="text-h2">Every home and property need</h2>
+            <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">{COPY.servicesIntro}</p>
+          </div>
+          <Link href="/request-a-quote" className="inline-flex min-h-11 items-center gap-1.5 text-base font-semibold underline-offset-4 hover:underline">Not sure which? Request a quote <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+        </div>
+        <Reveal as="ul" className="mt-10 grid gap-5 sm:gap-6 md:grid-cols-2">
+          {DIVISIONS.map((d) => {
+            const inside = trades.filter((t) => d.trades.includes(t.name));
+            return (
+              <Item as="li" key={d.slug} className="flex">
+                <article className="group relative flex w-full flex-col overflow-hidden rounded-card border border-border bg-card transition duration-240 ease-ui hover:-translate-y-0.5 hover:shadow-hover focus-within:shadow-hover">
+                  <div className="relative aspect-[16/9] overflow-hidden bg-inverse sm:aspect-[2/1]">
+                    <Image src={d.image} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-500 ease-ui group-hover:scale-[1.04]" />
+                    <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-inverse/85 via-inverse/20 to-transparent" />
+                    <span aria-hidden className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-brand text-lg font-bold text-on-accent shadow-sm">{d.letter}</span>
+                    <p className="absolute inset-x-4 bottom-3 text-[15px] font-medium leading-snug text-inverse-foreground sm:text-base">{d.tagline}</p>
                   </div>
-                </div>
-              </article>
-            </Item>
-          ))}
+                  <div className="flex flex-1 flex-col p-5 sm:p-6">
+                    <h3 className="text-h3">
+                      <Link href={`/divisions/${d.slug}`} onClick={() => track("category_selected", { division: d.name, from: "home" })} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{d.name}</Link>
+                    </h3>
+                    <p className="mt-4 text-small font-semibold uppercase tracking-wide text-muted-foreground">{inside.length} {inside.length === 1 ? "service" : "services"}</p>
+                    <ul className="relative z-10 mt-2 flex flex-wrap gap-2" aria-label={`Services in ${d.name}`}>
+                      {inside.map((t) => (
+                        <li key={t.slug}><Link href={`/services/${t.slug}`} className="inline-flex min-h-9 items-center rounded-full border border-border bg-muted px-3 text-[14px] font-medium transition-colors hover:border-primary hover:bg-card">{t.name}</Link></li>
+                      ))}
+                    </ul>
+                    <p className="mt-auto flex items-center gap-1.5 pt-6 text-base font-semibold" aria-hidden>
+                      View this division<ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />
+                    </p>
+                  </div>
+                </article>
+              </Item>
+            );
+          })}
         </Reveal>
       </Container>
     </Section>
@@ -230,13 +244,20 @@ export function TrustBand() {
   return (
     <section className="on-dark bg-inverse py-16 text-inverse-foreground md:py-24" aria-labelledby="trust-h">
       <Container>
-        <p className="flex items-center gap-3 text-small font-semibold uppercase tracking-[0.16em] text-inverse-foreground/70"><span className="tabular-nums text-brand">03</span><span aria-hidden className="h-px w-8 bg-inverse-foreground/30" />{w.tagline}</p>
+        <p className="flex items-center gap-3 text-small font-semibold uppercase tracking-[0.16em] text-inverse-foreground/70"><span className="tabular-nums text-brand">02</span><span aria-hidden className="h-px w-8 bg-inverse-foreground/30" />{w.tagline}</p>
         <h2 id="trust-h" className="mt-4 max-w-[26ch] text-h2">{w.heading}</h2>
         <div className="mt-4 max-w-[64ch] space-y-2 text-lg text-inverse-foreground/75">{w.intro.map((t) => <p key={t}>{t}</p>)}</div>
-        <Reveal as="ul" className="mt-12 grid gap-x-8 gap-y-10 border-t border-inverse-foreground/20 pt-10 sm:grid-cols-2 lg:grid-cols-5">
-          {w.points.map(([t, d]) => (
-            <Item as="li" key={t}><BadgeCheck className="h-7 w-7 text-brand" strokeWidth={1.5} aria-hidden /><h3 className="mt-4 text-lg font-semibold">{t}</h3><p className="mt-2 text-[15px] leading-relaxed text-inverse-foreground/75">{d}</p></Item>
-          ))}
+        <Reveal as="ul" className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {w.points.map(([t, d], i) => {
+            const Icon = [HardHat, LayoutGrid, Clock, Award, ThumbsUp][i] ?? BadgeCheck;
+            return (
+              <Item as="li" key={t} className="rounded-2xl border border-inverse-foreground/15 bg-inverse-foreground/[0.04] p-5">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand text-on-accent"><Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden /></span>
+                <h3 className="mt-4 text-lg font-semibold">{t}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-inverse-foreground/75">{d}</p>
+              </Item>
+            );
+          })}
         </Reveal>
       </Container>
     </section>
@@ -250,7 +271,7 @@ export function WhoAndCommitment() {
     <Section aria-labelledby="who-h">
       <Container className="grid gap-12 lg:grid-cols-2 lg:gap-16">
         <div>
-          <Label n="04">{w.heading}</Label>
+          <Label n="03">Our clients</Label>
           <h2 id="who-h" className="mt-4 text-h2">{w.heading}</h2>
           <p className="mt-4 max-w-[56ch] text-lg text-muted-foreground">{w.intro}</p>
           <p className="mt-5 font-semibold">{w.lead}</p>
