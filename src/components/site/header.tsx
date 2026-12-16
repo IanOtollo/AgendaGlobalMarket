@@ -21,9 +21,9 @@ export function BrandMark({ className }: { className?: string }) {
       <img src="/brand/logo-mark.png" alt="" width={240} height={259} className="logo-on-light h-11 w-auto" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/brand/logo-mark-dark.png" alt="" width={240} height={259} className="logo-on-dark h-11 w-auto" />
-      <span aria-hidden className="hidden leading-none text-foreground sm:block">
-        <span className="block text-[17px] font-bold tracking-wide">ONE AGENDA</span>
-        <span className="mt-1 block text-[10px] font-medium tracking-[0.3em]">GLOBAL MARKET</span>
+      <span aria-hidden className="block min-w-0 leading-none text-foreground">
+        <span className="block text-[15px] font-bold tracking-wide sm:text-[17px]">ONE AGENDA</span>
+        <span className="mt-1 block text-[9px] font-medium tracking-[0.24em] sm:text-[10px] sm:tracking-[0.3em]">GLOBAL MARKET</span>
       </span>
       <span className="sr-only">{BRAND.name}</span>
     </span>
