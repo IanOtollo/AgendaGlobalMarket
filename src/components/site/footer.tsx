@@ -49,7 +49,7 @@ export function SiteFooter({ phone, trades }: { phone: string; trades: Trade[] }
           <nav aria-label="Company">
             <p className="text-[15px] font-semibold">Company</p>
             <ul className={`mt-3 space-y-0.5 ${col}`}>
-              {[["About us", "/about"], ["Corporate & property management", "/corporate"], ["How it works", "/how-it-works"], ["Trust and safety", "/trust-and-safety"], ["Become a pro", "/become-a-pro"]].map(([l, h]) => <li key={h}><Link href={h} className={link}>{l}</Link></li>)}
+              {[["About us", "/about"], ["Corporate clients", "/corporate"], ["How it works", "/how-it-works"], ["Trust and safety", "/trust-and-safety"], ["Become a pro", "/become-a-pro"]].map(([l, h]) => <li key={h}><Link href={h} className={link}>{l}</Link></li>)}
             </ul>
           </nav>
 

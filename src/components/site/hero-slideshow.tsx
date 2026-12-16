@@ -38,7 +38,7 @@ export function HeroSlideshow({ children }: { children: ReactNode }) {
 
   const s = SLIDES[i];
   return (
-    <section className="on-dark relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden bg-inverse text-inverse-foreground" role="region" aria-roledescription="carousel" aria-label="Our services in pictures"
+    <section className="on-dark relative isolate flex min-h-[calc(100svh-6.5rem)] flex-col overflow-hidden bg-inverse text-inverse-foreground" role="region" aria-roledescription="carousel" aria-label="Our services in pictures"
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
       <div className="absolute inset-0 -z-10">
         <AnimatePresence initial={false}>

@@ -278,7 +278,7 @@ export function CorporateBand() {
           <div className="grid lg:grid-cols-[1.1fr_0.9fr]">
             <div className="p-8 sm:p-12">
               <Label n="02">For organisations</Label>
-              <h2 id="corp-h" className="mt-4 max-w-[22ch] text-h2">Corporate & Property Management Solutions</h2>
+              <h2 id="corp-h" className="mt-4 max-w-[22ch] text-h2">Solutions for Corporate Clients</h2>
               <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-muted-foreground">One partner for every maintenance need across your properties, with the coordination and accountability a portfolio requires.</p>
               <ul className="mt-6 flex flex-wrap gap-2">{who.map((w) => <li key={w} className="rounded-full border border-border-strong px-3.5 py-1.5 text-[14px] font-medium">{w}</li>)}</ul>
               <div className="mt-8 flex flex-wrap gap-3">

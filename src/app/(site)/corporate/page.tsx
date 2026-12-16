@@ -6,7 +6,7 @@ import { PageHero } from "@/components/site/page-parts";
 import { getPublicSettings } from "@/server/public";
 
 export const metadata: Metadata = {
-  title: "Corporate & Property Management Solutions",
+  title: "Solutions for Corporate Clients",
   description: "Scheduled and preventive maintenance, annual service contracts, cleaning and specialised property care for apartment managers, embassies, corporate offices, hotels, commercial property owners and institutions.",
   alternates: { canonical: "/corporate" },
 };
@@ -40,7 +40,7 @@ export default async function Page() {
   const { adminPhone, trades } = await getPublicSettings();
   return (
     <>
-      <PageHero crumbs={[{ label: "Corporate & Property Management" }]} title="Corporate & Property Management Solutions" lead="One partner for every maintenance need across your properties, with the coordination, standards and accountability a professional portfolio requires.">
+      <PageHero crumbs={[{ label: "Corporate Clients" }]} title="Solutions for Corporate Clients" lead="One provider for the home maintenance and property-care needs of corporate offices, embassies and commercial establishments.">
         <a href="#enquire" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-brand px-6 text-base font-semibold text-on-accent transition hover:brightness-95">Discuss your properties</a>
       </PageHero>
 
