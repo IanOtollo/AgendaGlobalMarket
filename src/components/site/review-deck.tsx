@@ -90,7 +90,7 @@ export function ReviewDeck({ items }: { items: DeckReview[] }) {
                   <span className="absolute left-3 top-3 rounded-full bg-card px-2.5 py-1 text-[12px] font-semibold shadow-sm">{r.category}</span>
                 </div>
                 <div className="flex flex-1 flex-col p-4">
-                  <p className="flex items-center gap-0.5" aria-label={`${r.stars} out of 5 stars`}>
+                  <p role="img" className="flex items-center gap-0.5" aria-label={`${r.stars} out of 5 stars`}>
                     {[1, 2, 3, 4, 5].map((s) => <Star key={s} className={s <= r.stars ? "h-4 w-4 fill-foreground text-foreground" : "h-4 w-4 text-border-strong"} aria-hidden />)}
                   </p>
                   <blockquote className="mt-2.5 line-clamp-4 flex-1 text-[15px] leading-relaxed">“{r.comment}”</blockquote>

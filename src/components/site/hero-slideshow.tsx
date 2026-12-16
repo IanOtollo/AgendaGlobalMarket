@@ -5,15 +5,15 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 // Real photographs from the service pages. `to` is the service page each slide leads to.
 const SLIDES = [
-  { src: "/images/services/plumbing.jpg", name: "Plumbing", to: "/services/plumbing" },
-  { src: "/images/services/electrical.jpg", name: "Electrical", to: "/services/electrical" },
-  { src: "/images/services/carpentry.jpg", name: "Carpentry", to: "/services/carpentry" },
-  { src: "/images/services/painting.jpg", name: "Painting", to: "/services/painting" },
-  { src: "/images/services/masonry.jpg", name: "Masonry", to: "/services/masonry" },
-  { src: "/images/services/landscaping-gardening.jpg", name: "Landscaping & Gardening", to: "/services/landscaping-gardening" },
-  { src: "/images/services/solar-water-energy.jpg", name: "Solar Water & Energy", to: "/services/solar-water-energy" },
-  { src: "/images/services/laundry-upholstery.jpg", name: "Cleaning, Laundry & Upholstery", to: "/services/specialised-cleaning" },
-  { src: "/images/services/pest-control.jpg", name: "Fumigation & Pest Control", to: "/services/pest-control" },
+  { src: "/images/services/plumbing.webp", name: "Plumbing", to: "/services/plumbing" },
+  { src: "/images/services/electrical.webp", name: "Electrical", to: "/services/electrical" },
+  { src: "/images/services/carpentry.webp", name: "Carpentry", to: "/services/carpentry" },
+  { src: "/images/services/painting.webp", name: "Painting", to: "/services/painting" },
+  { src: "/images/services/masonry.webp", name: "Masonry", to: "/services/masonry" },
+  { src: "/images/services/landscaping-gardening.webp", name: "Landscaping & Gardening", to: "/services/landscaping-gardening" },
+  { src: "/images/services/solar-water-energy.webp", name: "Solar Water & Energy", to: "/services/solar-water-energy" },
+  { src: "/images/services/laundry-upholstery.webp", name: "Cleaning, Laundry & Upholstery", to: "/services/specialised-cleaning" },
+  { src: "/images/services/pest-control.webp", name: "Fumigation & Pest Control", to: "/services/pest-control" },
 ] as const;
 
 const EVERY_MS = 4500;
@@ -40,7 +40,7 @@ export function HeroSlideshow({ children }: { children: ReactNode }) {
   return (
     <section className="on-dark relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden bg-inverse text-inverse-foreground" role="region" aria-roledescription="carousel" aria-label="Our services in pictures"
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
-      <div className="absolute inset-0 -z-10" aria-hidden={false}>
+      <div className="absolute inset-0 -z-10">
         <AnimatePresence initial={false}>
           <motion.div key={s.src} className="absolute inset-0"
             initial={{ opacity: 0, scale: reduce ? 1 : 1.08 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}

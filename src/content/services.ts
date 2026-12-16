@@ -10,51 +10,51 @@ export type ServiceDetail = {
 
 const D: Record<string, ServiceDetail> = {
   Plumbing: {
-    title: "Plumbing Services", image: "/images/services/plumbing.jpg", badges: ["Fast, reliable & professional service"],
+    title: "Plumbing Services", image: "/images/services/plumbing.webp", badges: ["Fast, reliable & professional service"],
     solutions: ["Leak detection & repairs", "Blocked drains & sewer cleaning", "Installation of taps, toilets & showers", "Water heater & solar water system servicing", "Borehole & water pump installation", "Water storage (tanks) & piping systems"],
   },
   Electrical: {
-    title: "Electrical Services", image: "/images/services/electrical.jpg",
+    title: "Electrical Services", image: "/images/services/electrical.webp",
     solutions: ["Fault finding & repairs", "Electrical installations & upgrades", "Lighting (indoor & outdoor)", "Power backup (inverters & solar)", "Safety inspections & compliance"],
   },
   Carpentry: {
-    title: "Carpentry Services", image: "/images/services/carpentry.jpg",
+    title: "Carpentry Services", image: "/images/services/carpentry.webp",
     solutions: ["Custom furniture & fittings", "Cabinets, wardrobes & shelves", "Doors, frames & repairs", "Office and store fittings", "General woodwork & maintenance"],
   },
   Masonry: {
-    title: "Masonry & Building Maintenance", image: "/images/services/masonry.jpg",
+    title: "Masonry & Building Maintenance", image: "/images/services/masonry.webp",
     solutions: ["Wall construction & repairs", "Cabro & stonework installation", "Tiling (floors & walls)", "Plastering & skimming", "General building maintenance and renovations"],
   },
   Painting: {
-    title: "Painting Services", image: "/images/services/painting.jpg",
+    title: "Painting Services", image: "/images/services/painting.webp",
     solutions: ["Interior & exterior painting", "Wall preparation & repairs", "Professional, durable finishes", "Texture & decorative coatings", "Colour consultation"],
   },
   "Landscaping & Gardening": {
-    title: "Landscaping & Gardening", image: "/images/services/landscaping-gardening.jpg",
+    title: "Landscaping & Gardening", image: "/images/services/landscaping-gardening.webp",
     solutions: ["Garden design & layout", "Lawn installation & maintenance", "Planting, pruning & hedge trimming", "Irrigation system installation", "Outdoor beautification for homes, estates & offices"],
   },
   "Solar Water & Energy": {
-    title: "Solar Water & Energy Solutions", image: "/images/services/solar-water-energy.jpg", badges: ["Sustainable", "Affordable", "Reliable"],
+    title: "Solar Water & Energy Solutions", image: "/images/services/solar-water-energy.webp", badges: ["Sustainable", "Affordable", "Reliable"],
     solutions: ["Solar water heating systems", "Installation, servicing & maintenance", "Energy-saving solutions", "Systems for homes, estates & institutions"],
   },
   "Specialised Cleaning": {
-    title: "Specialised Cleaning", image: "/images/services/laundry-upholstery.jpg", badges: ["Fresh", "Hygienic", "Professional"],
+    title: "Specialised Cleaning", image: "/images/services/laundry-upholstery.webp", badges: ["Fresh", "Hygienic", "Professional"],
     solutions: ["Carpet & curtain cleaning", "Upholstery cleaning (sofas, seats & office furniture)", "Deep sanitation for homes, offices & institutions", "Mattress cleaning & sanitising"],
   },
   Laundry: {
-    title: "Professional Laundry", image: "/images/services/laundry-upholstery.jpg", badges: ["Fresh", "Hygienic", "Professional"],
+    title: "Professional Laundry", image: "/images/services/laundry-upholstery.webp", badges: ["Fresh", "Hygienic", "Professional"],
     solutions: ["Household laundry", "Institutional & hospitality linen", "Collection and delivery arranged through the office", "Scheduled laundry for regular customers"],
   },
   Fumigation: {
-    title: "Fumigation Services", image: "/images/services/pest-control.jpg",
+    title: "Fumigation Services", image: "/images/services/pest-control.webp",
     solutions: ["General fumigation (homes & offices)", "Commercial premises, hotels & institutions", "Pre-occupation and post-construction fumigation", "Safe, approved & eco-friendly products"],
   },
   "Pest Control": {
-    title: "Pest Control", image: "/images/services/pest-control.jpg",
+    title: "Pest Control", image: "/images/services/pest-control.webp",
     solutions: ["Termite control", "Rodent (rats & mice) control", "Cockroach, ant & other insect control", "Inspection and ongoing prevention plans"],
   },
   "Bedbug Removal": {
-    title: "Bedbug Removal", image: "/images/services/pest-control.jpg",
+    title: "Bedbug Removal", image: "/images/services/pest-control.webp",
     solutions: ["Inspection to find the source", "Bedbug elimination for homes, hotels & institutions", "Treatment of beds, furniture & surrounding areas", "Follow-up visit to confirm the problem is gone"],
   },
   "Pet Control": {
@@ -70,7 +70,7 @@ const D: Record<string, ServiceDetail> = {
     solutions: ["Curtain and drapery making", "Measuring, fitting and hanging", "Curtain rails and tracks", "Alterations and repairs", "For homes, offices and institutions"],
   },
   "Cushions & Seat Repairs": {
-    title: "Cushions & Seat Repairs", image: "/images/services/laundry-upholstery.jpg",
+    title: "Cushions & Seat Repairs", image: "/images/services/laundry-upholstery.webp",
     solutions: ["Cushion repair, refilling and making", "Sofa and seat repairs", "Re-covering and upholstery fixes", "Office and home seating"],
   },
 };

@@ -168,7 +168,7 @@ export default async function ProPage({ params }: { params: { slug: string } }) 
 function ReviewItem({ r }: { r: { stars: number; comment: string; month: string } }) {
   return (
     <li className="py-5">
-      <p className="flex items-center gap-1" aria-label={`${r.stars} out of 5 stars`}>
+      <p role="img" className="flex items-center gap-1" aria-label={`${r.stars} out of 5 stars`}>
         {[1, 2, 3, 4, 5].map((n) => <Star key={n} className={n <= r.stars ? "h-4 w-4 fill-foreground text-foreground" : "h-4 w-4 text-border-strong"} aria-hidden />)}
         <span className="ml-2 text-small text-muted-foreground">{month(r.month)}</span>
       </p>
