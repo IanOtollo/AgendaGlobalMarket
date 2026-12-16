@@ -14,17 +14,22 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [setup, setSetup] = useState(false); // first admin sign-in: choose a password
+  const [confirm, setConfirm] = useState("");
   const [redirecting, setRedirecting] = useState(false); // signed in: show the logo until the next page is ready
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (setup && password !== confirm) { setError("The two passwords do not match."); return; }
     setBusy(true);
     setError("");
     try {
-      const res = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
+      const res = await fetch(setup ? "/api/auth/setup" : "/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
       if (res.ok) {
-        // Only ever return to an admin path on this site.
         const data = await res.json().catch(() => ({}));
+        // The admin's very first sign-in: no password exists yet, so ask them to choose one.
+        if (data.needsSetup) { setSetup(true); setPassword(""); setBusy(false); return; }
+        // Only ever return to an admin path on this site.
         setRedirecting(true);
         if (data.role === "pro") { window.location.assign("/pro"); return; } // /pro then sends them to /pro/<their-name>
         const next = new URLSearchParams(window.location.search).get("next") ?? "";
@@ -64,14 +69,15 @@ export default function Login() {
           <Link href="/" className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground">
             <ArrowLeft className="h-4 w-4" /> Back to site
           </Link>
-          <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Admin and field professionals sign in here.</p>
+          <h1 className="text-2xl font-semibold tracking-tight">{setup ? "Create your password" : "Sign in"}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{setup ? "This is your first sign-in. Choose the password you will use from now on (at least 10 characters)." : "Admin and field professionals sign in here."}</p>
 
           <form onSubmit={submit} className="mt-8 space-y-4">
-            <Field label="Email or phone"><Input type="text" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" /></Field>
-            <Field label="Password"><Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" /></Field>
+            <Field label="Email or phone"><Input type="text" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" readOnly={setup} /></Field>
+            <Field label={setup ? "New password" : "Password"}><Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={setup ? "new-password" : "current-password"} autoFocus={setup} /></Field>
+            {setup && <Field label="Confirm password"><Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" /></Field>}
             {error && <p role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="w-full" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</Button>
+            <Button type="submit" className="w-full" disabled={busy}>{busy ? (setup ? "Saving…" : "Signing in…") : setup ? "Save password and sign in" : "Sign in"}</Button>
           </form>
         </motion.div>
         </div>

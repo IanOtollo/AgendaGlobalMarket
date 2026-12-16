@@ -28,7 +28,7 @@ Next.js 14 (App Router) · TypeScript · Tailwind 3.4 · Framer Motion · lucide
 - The browser never talks to Convex. `src/server/db.ts` calls it with `APP_SECRET`, which every private Convex function checks. Set `APP_SECRET` in the Convex dashboard and in Vercel, plus `CONVEX_URL` in Vercel. `CONVEX_DEPLOY_KEY` is for the CLI only: never commit it or add it to Vercel.
 - Deploy functions with `npx convex dev --once` (dev) or `npx convex deploy` (production deployment, then re-set `APP_SECRET` there).
 - Worker photos live in Convex file storage and are served through `/api/photo/[id]`.
-- `ADMIN_AUTH=open` temporarily disables sign-in (see `src/server/auth.ts`); remove it to enforce login.
+- Open mode (`ADMIN_AUTH=open`) is gone. The admin signs in with `ADMIN_EMAIL` (admin@oneagendaglobalmarkets.com). Nobody sets the password for them: on the first sign-in the login page asks for the email only, the server answers `needsSetup`, and the admin chooses their own password (`POST /api/auth/setup`, once, policy-checked, stored hashed under `cred:__admin__` via `src/server/admin-cred.ts`). `ADMIN_PASSWORD_HASH` in the environment, if present, wins. In production set `ADMIN_EMAIL` in Vercel, remove `ADMIN_AUTH` and `ADMIN_PASSWORD_HASH`, and have the admin claim the account straight after deploy.
 
 ## Reliability
 - Admin saves send only the records that changed (`PATCH /api/db`). There is no whole-database write and no delete anywhere: staff are marked resigned or let go, never removed, so a stale tab cannot make a profile disappear.

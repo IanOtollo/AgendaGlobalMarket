@@ -9,8 +9,6 @@ const session = async () => verifySession(cookies().get(COOKIE)?.value, await ge
 export async function getAdmin() {
   const s = await session();
   if (s?.role === "pro") return null;
-  // Temporary open mode (ADMIN_AUTH=open): every visitor who is not a signed-in pro is the admin. Delete the variable to enforce sign-in.
-  if (process.env.ADMIN_AUTH === "open") return { sub: "admin" };
   const admin = (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
   return s && admin && s.sub === admin ? s : null;
 }

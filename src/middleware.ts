@@ -28,7 +28,7 @@ export async function middleware(req: NextRequest) {
 
   // The admin area: a pro is sent to their own account; the admin API is closed to them.
   if (isPro) return pathname.startsWith("/api/") ? deny() : redirect(`/pro/${session?.slug ?? ""}`);
-  if (process.env.ADMIN_AUTH === "open" || session) return NextResponse.next();
+  if (session) return NextResponse.next();
   return pathname.startsWith("/api/") ? deny() : redirect("/login", true);
 }
 

@@ -6,6 +6,7 @@ import { safeEqual, verifyPassword } from "@/server/password";
 import { clientIp, sameOrigin } from "@/server/ratelimit";
 import { getDb } from "@/server/db";
 import { getCred } from "@/server/creds";
+import { adminEmail, adminHash } from "@/server/admin-cred";
 import { loginFailed, loginLockedFor, loginSucceeded } from "@/server/guard";
 
 export const dynamic = "force-dynamic";
@@ -35,10 +36,16 @@ export async function POST(req: Request) {
   try { body = JSON.parse(text); } catch { return fail("Invalid request", 400); }
   const raw = typeof body.email === "string" ? body.email.trim() : "";
   const password = typeof body.password === "string" ? body.password : "";
-  const open = process.env.ADMIN_AUTH === "open";
   const sessionsReady = !!secret && secret.length >= 32;
   const ip = clientIp(req);
-  if (!raw || !password || raw.length > 200 || password.length > 200) return fail(WRONG, 401);
+  if (!raw || raw.length > 200 || password.length > 200) return fail(WRONG, 401);
+
+  // First sign-in of the admin: the email alone is enough. If no password has been chosen yet, tell the page to ask for one
+  // (it then posts to /api/auth/setup). Once a password exists this answer is never given again.
+  if (!password) {
+    if (sessionsReady && adminEmail() && safeEqual(raw.toLowerCase(), adminEmail()) && !(await adminHash())) return NextResponse.json({ needsSetup: true }, { headers: { "Cache-Control": "no-store" } });
+    return fail(WRONG, 401);
+  }
 
   // Throttle BEFORE any expensive work: a locked address or account is refused outright.
   const wait = await loginLockedFor(ip, raw);
@@ -58,13 +65,12 @@ export async function POST(req: Request) {
   }
 
   // Admin sign-in.
-  if (open) return NextResponse.json({ ok: true, role: "admin" }, { headers: { "Cache-Control": "no-store" } });
-  const adminEmail = (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
-  if (!sessionsReady || !adminEmail || !process.env.ADMIN_PASSWORD_HASH) return fail("Sign-in is not configured on this server.", 503);
+  const email = adminEmail(), hash = await adminHash();
+  if (!sessionsReady || !email) return fail("Sign-in is not configured on this server.", 503);
   // Both checks always run so timing does not reveal which one failed.
-  const passwordOk = verifyPassword(password, process.env.ADMIN_PASSWORD_HASH);
-  const emailOk = safeEqual(raw.toLowerCase(), adminEmail);
+  const passwordOk = verifyPassword(password, hash);
+  const emailOk = safeEqual(raw.toLowerCase(), email);
   if (!(passwordOk && emailOk)) { await loginFailed(ip, raw); return fail(WRONG, 401); }
   await loginSucceeded(raw);
-  return withSession("admin", adminEmail, secret!);
+  return withSession("admin", email, secret!);
 }
