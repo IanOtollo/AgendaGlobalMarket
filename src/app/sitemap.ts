@@ -11,7 +11,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const CATEGORY_LIST = tradesOf(await getPublicSettings());
   const fixed = ["/", "/services", "/request-a-quote", "/corporate", "/how-it-works", "/trust-and-safety", "/become-a-pro", "/about", "/contact", "/help", "/accessibility",
     "/legal/terms", "/legal/privacy", "/legal/cookies", "/legal/pro-agreement", "/legal/cancellation-refunds", "/legal/acceptable-use"];
-  const urls: MetadataRoute.Sitemap = fixed.map((p) => ({ url: abs(p), lastModified: now, changeFrequency: p.startsWith("/legal") ? "yearly" : "monthly", priority: p === "/" ? 1 : 0.6 }));
+  // Priorities say what matters most: home, then the quote page and the services, then company pages, then legal.
+  const priority = (p: string) => (p === "/" ? 1 : p === "/request-a-quote" || p === "/services" ? 0.9 : p.startsWith("/legal") || p === "/accessibility" ? 0.3 : 0.6);
+  const urls: MetadataRoute.Sitemap = fixed.map((p) => ({ url: abs(p), lastModified: now, changeFrequency: p.startsWith("/legal") ? "yearly" : "monthly", priority: priority(p) }));
   for (const c of CATEGORY_LIST) {
     urls.push({ url: abs(`/services/${c.slug}`), lastModified: now, changeFrequency: "daily", priority: 0.9 });
   }

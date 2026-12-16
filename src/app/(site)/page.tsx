@@ -11,10 +11,10 @@ export const revalidate = 30; // rebuilt in the background at most this often, s
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
-  const { adminPhone } = await getPublicSettings();
+  const { adminPhone, trades } = await getPublicSettings();
   return (
     <>
-      <JsonLd data={organizationLd(adminPhone)} />
+      <JsonLd data={organizationLd(adminPhone, trades.map((t) => ({ name: t.name, blurb: t.blurb })))} />
       <JsonLd data={websiteLd()} />
       <JsonLd data={faqLd(FAQ_HOME)} />
       <HomeHero />

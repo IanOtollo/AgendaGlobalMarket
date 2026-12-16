@@ -9,9 +9,15 @@ import { SITE_URL } from "@/lib/site-url";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${BRAND.name}: Property care management in Nairobi`, template: `%s · ${BRAND.name}` },
-  description: "Property care management in Nairobi. Plumbing, electrical, cleaning, pest control, moving and more, by verified professionals, coordinated by one accountable office.",
+  description: "Property care management in Nairobi. Plumbing, electrical, cleaning, pest control, curtains, upholstery, moving and more, by verified and registered professionals, coordinated by one accountable office.",
+  applicationName: BRAND.name,
+  keywords: ["property care management Nairobi", "home maintenance Nairobi", "plumber Nairobi", "electrician Nairobi", "fumigation Nairobi", "pest control Nairobi", "cleaning services Nairobi", "curtains and draping Nairobi", "upholstery repair Nairobi", "moving and storage Nairobi", "verified professionals Kenya", "facility management Kenya"],
+  authors: [{ name: BRAND.name }], creator: BRAND.name, publisher: BRAND.name, category: "Home services",
+  alternates: { canonical: "/" },
+  formatDetection: { telephone: true, email: true, address: false },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
   // What WhatsApp, Facebook and X show when the link is shared: the logo card (opengraph-image), this title, and this one line.
-  openGraph: { siteName: BRAND.name, type: "website", locale: "en_KE", title: BRAND.name, description: "Your property. Our responsibility. Done right." },
+  openGraph: { siteName: BRAND.name, type: "website", locale: "en_KE", url: "/", title: BRAND.name, description: "Your property. Our responsibility. Done right." },
   twitter: { card: "summary_large_image", title: BRAND.name, description: "Your property. Our responsibility. Done right." },
 };
 export const viewport: Viewport = { themeColor: "#FFFFFF", colorScheme: "light" };
@@ -19,7 +25,7 @@ export const viewport: Viewport = { themeColor: "#FFFFFF", colorScheme: "light" 
 // No data provider here: public pages must never load the private store. The admin layout adds it.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en-KE">
       <body>{children}</body>
     </html>
   );

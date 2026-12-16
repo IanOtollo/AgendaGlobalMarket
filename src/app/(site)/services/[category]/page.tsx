@@ -12,6 +12,7 @@ import { iconOf, tradeBySlug, tradesOf } from "@/lib/trades";
 import { QuoteForm } from "@/components/site/quote-form";
 import { ButtonLink } from "@/components/ds/button";
 import { getPublicPros, getPublicSettings } from "@/server/public";
+import { JsonLd, breadcrumbLd, serviceLd } from "@/lib/schema";
 
 export const revalidate = 30; // rebuilt in the background at most this often, so traffic is served from cache
 export function generateStaticParams() { return []; } // pages are built on the first visit, then cached and refreshed in the background
@@ -36,6 +37,8 @@ export default async function CategoryPage({ params }: { params: { category: str
   const Icon = iconOf(c.icon);
   return (
     <>
+      <JsonLd data={serviceLd(c.name, c.blurb, `/services/${c.slug}`)} />
+      <JsonLd data={breadcrumbLd([{ label: "Home", href: "/" }, { label: "Services", href: "/services" }, { label: c.name, href: `/services/${c.slug}` }])} />
       <Section className="!pb-8 !pt-8 md:!pt-12">
         <Container>
           <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Services", href: "/services" }, { label: c.name }]} />

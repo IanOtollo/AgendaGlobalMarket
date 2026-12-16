@@ -1,4 +1,5 @@
 import { BRAND } from "./config";
+import { slugify } from "./slug";
 import { SITE_URL } from "./site-url";
 import type { PublicPro } from "./types";
 
@@ -10,13 +11,26 @@ export function JsonLd({ data }: { data: object }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }
 
-export const organizationLd = (phone?: string) => ({
-  "@context": "https://schema.org", "@type": "Organization", name: BRAND.name, url: SITE_URL, email: BRAND.email, slogan: BRAND.tagline,
-  ...(phone ? { telephone: phone } : {}), areaServed: { "@type": "City", name: "Nairobi" },
+/** The business as search engines see it: a local business serving Nairobi, with both office lines and the service catalogue. No address is claimed (none has been given). */
+export const organizationLd = (phone?: string, services: { name: string; blurb: string }[] = []) => ({
+  "@context": "https://schema.org", "@type": ["Organization", "LocalBusiness"], "@id": `${SITE_URL}/#organization`,
+  name: BRAND.name, url: SITE_URL, logo: abs("/brand/logo.png"), image: abs("/brand/logo.png"), email: BRAND.email, slogan: BRAND.tagline,
+  description: "Property care management in Nairobi: verified and registered professionals, coordinated by one accountable office.",
+  ...(phone ? { telephone: phone } : {}),
+  contactPoint: BRAND.phones.map((p) => ({ "@type": "ContactPoint", telephone: p.number, contactType: "customer service", areaServed: "KE", availableLanguage: ["en", "sw"] })),
+  areaServed: [{ "@type": "City", name: "Nairobi" }, { "@type": "Country", name: "Kenya" }],
+  ...(services.length ? { hasOfferCatalog: { "@type": "OfferCatalog", name: "Property care services", itemListElement: services.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: s.name, description: s.blurb, url: abs(`/services/${slugify(s.name)}`) } })) } } : {}),
+});
+
+/** One service page: the service, who provides it and where. */
+export const serviceLd = (name: string, description: string, path: string) => ({
+  "@context": "https://schema.org", "@type": "Service", name, serviceType: name, description, url: abs(path),
+  provider: { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: BRAND.name },
+  areaServed: { "@type": "City", name: "Nairobi" },
 });
 
 export const websiteLd = () => ({
-  "@context": "https://schema.org", "@type": "WebSite", name: BRAND.name, url: SITE_URL,
+  "@context": "https://schema.org", "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: BRAND.name, url: SITE_URL, inLanguage: "en-KE", publisher: { "@id": `${SITE_URL}/#organization` },
   potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/services?q={search_term_string}` }, "query-input": "required name=search_term_string" },
 });
 
