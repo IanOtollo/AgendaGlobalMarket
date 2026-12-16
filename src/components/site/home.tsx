@@ -16,6 +16,7 @@ import { useSiteData, useSiteUi, useTrades } from "./providers";
 import { SearchBox } from "./search-box";
 import { ReviewDeck, type DeckReview } from "./review-deck";
 import { HeroSlideshow } from "./hero-slideshow";
+import { DivisionsShowcase } from "./divisions-showcase";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 const reveal = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease } } };
@@ -106,7 +107,6 @@ export function Positioning() {
  * services inside as links (each goes straight to that service), and one clear button. The whole card opens the division page.
  */
 export function ServicesGrid() {
-  const trades = useTrades();
   return (
     <Section className="!pb-12 md:!pb-16" aria-labelledby="svc-h">
       <Container>
@@ -118,37 +118,7 @@ export function ServicesGrid() {
           </div>
           <Link href="/request-a-quote" className="inline-flex min-h-11 items-center gap-1.5 text-base font-semibold underline-offset-4 hover:underline">Not sure which? Request a quote <ArrowRight className="h-4 w-4" aria-hidden /></Link>
         </div>
-        <Reveal as="ul" className="mt-10 grid gap-5 sm:gap-6 md:grid-cols-2">
-          {DIVISIONS.map((d) => {
-            const inside = trades.filter((t) => d.trades.includes(t.name));
-            return (
-              <Item as="li" key={d.slug} className="flex">
-                <article className="group relative flex w-full flex-col overflow-hidden rounded-card border border-border bg-card transition duration-240 ease-ui hover:-translate-y-0.5 hover:shadow-hover focus-within:shadow-hover">
-                  <div className="relative aspect-[16/9] overflow-hidden bg-inverse sm:aspect-[2/1]">
-                    <Image src={d.image} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-500 ease-ui group-hover:scale-[1.04]" />
-                    <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-inverse/85 via-inverse/20 to-transparent" />
-                    <span aria-hidden className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-brand text-lg font-bold text-on-accent shadow-sm">{d.letter}</span>
-                    <p className="absolute inset-x-4 bottom-3 text-[15px] font-medium leading-snug text-inverse-foreground sm:text-base">{d.tagline}</p>
-                  </div>
-                  <div className="flex flex-1 flex-col p-5 sm:p-6">
-                    <h3 className="text-h3">
-                      <Link href={`/divisions/${d.slug}`} onClick={() => track("category_selected", { division: d.name, from: "home" })} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{d.name}</Link>
-                    </h3>
-                    <p className="mt-4 text-small font-semibold uppercase tracking-wide text-muted-foreground">{inside.length} {inside.length === 1 ? "service" : "services"}</p>
-                    <ul className="relative z-10 mt-2 flex flex-wrap gap-2" aria-label={`Services in ${d.name}`}>
-                      {inside.map((t) => (
-                        <li key={t.slug}><Link href={`/services/${t.slug}`} className="inline-flex min-h-9 items-center rounded-full border border-border bg-muted px-3 text-[14px] font-medium transition-colors hover:border-primary hover:bg-card">{t.name}</Link></li>
-                      ))}
-                    </ul>
-                    <p className="mt-auto flex items-center gap-1.5 pt-6 text-base font-semibold" aria-hidden>
-                      View this division<ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />
-                    </p>
-                  </div>
-                </article>
-              </Item>
-            );
-          })}
-        </Reveal>
+        <DivisionsShowcase />
       </Container>
     </Section>
   );

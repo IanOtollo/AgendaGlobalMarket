@@ -1,7 +1,7 @@
 // The client's four service divisions, pasted word for word from his "Proposed website content" (Dec 2026).
 // Keep the wording as written: do not edit it here without the client's approval.
 export type Division = {
-  slug: string; letter: string; name: string; tagline: string;
+  slug: string; letter: string; name: string; short: string; tagline: string; // short = our own compact label for tight spaces (not client copy)
   intro: string[]; lead: string; // intro paragraphs; the line that introduces the list
   groups: { title?: string; items: string[] }[];
   closing: string[];
@@ -11,7 +11,7 @@ export type Division = {
 
 export const DIVISIONS: Division[] = [
   {
-    slug: "home-maintenance-repairs", letter: "A", name: "Home Maintenance & Repairs", tagline: "Keeping Your Property in Perfect Working Order.",
+    slug: "home-maintenance-repairs", short: "Home Maintenance", letter: "A", name: "Home Maintenance & Repairs", tagline: "Keeping Your Property in Perfect Working Order.",
     intro: ["We provide practical and reliable maintenance and repair solutions to help homeowners and property managers maintain the functionality, safety and appearance of their properties."],
     lead: "Our services include:",
     groups: [{ items: [
@@ -23,7 +23,7 @@ export const DIVISIONS: Division[] = [
     trades: ["Plumbing", "Electrical", "Painting", "Masonry", "Carpentry", "Solar Water & Energy"],
   },
   {
-    slug: "specialist-cleaning-laundry-home-care", letter: "B", name: "Specialist Cleaning, Laundry & Home Care", tagline: "Professional Cleaning. Exceptional Care. A Fresher Living Environment.",
+    slug: "specialist-cleaning-laundry-home-care", short: "Cleaning & Laundry", letter: "B", name: "Specialist Cleaning, Laundry & Home Care", tagline: "Professional Cleaning. Exceptional Care. A Fresher Living Environment.",
     intro: [
       "We provide specialised cleaning and laundry solutions designed to maintain cleanliness, freshness and hygiene in homes and workplaces.",
       "Our services cover everyday laundry requirements, household fabrics, furnishings and specialised cleaning needs.",
@@ -49,7 +49,7 @@ export const DIVISIONS: Division[] = [
     trades: ["Specialised Cleaning", "Laundry", "Curtains & Draping", "Cushions & Seat Repairs", "Moving & Storage"],
   },
   {
-    slug: "pest-control-hygiene", letter: "C", name: "Pest Control & Hygiene Services", tagline: "Protecting Your Home. Safeguarding Your Environment.",
+    slug: "pest-control-hygiene", short: "Pest Control", letter: "C", name: "Pest Control & Hygiene Services", tagline: "Protecting Your Home. Safeguarding Your Environment.",
     intro: [
       "A clean and comfortable property also requires effective pest prevention and control.",
       "We provide specialised pest-control and treatment services designed to address common household and property-related pest challenges.",
@@ -63,7 +63,7 @@ export const DIVISIONS: Division[] = [
     trades: ["Bedbug Removal", "Pest Control", "Fumigation", "Pet Control"],
   },
   {
-    slug: "outdoor-garden-property-care", letter: "D", name: "Outdoor, Garden & Property Care", tagline: "Beautiful Outdoor Spaces. Well-Maintained Properties.",
+    slug: "outdoor-garden-property-care", short: "Outdoor & Garden", letter: "D", name: "Outdoor, Garden & Property Care", tagline: "Beautiful Outdoor Spaces. Well-Maintained Properties.",
     intro: [
       "The appearance and condition of outdoor spaces contribute significantly to the overall appeal and value of a property.",
       "We provide outdoor care and maintenance services designed to keep residential and commercial surroundings attractive, clean and functional.",
