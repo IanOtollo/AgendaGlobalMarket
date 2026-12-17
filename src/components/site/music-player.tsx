@@ -1,9 +1,11 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Music2, VolumeX } from "lucide-react";
+import { SPLASH_MS } from "@/components/site/splash-screen";
 
 const TRACKS = ["/audio/music-2.mp3", "/audio/music-3.mp3", "/audio/music-1.mp3"]; // the site opens with music-2
 const KEY = "agm-music"; // "off" once a visitor has switched the music off
+const SEEN = "agm-music-seen"; // set once the visitor has pressed the button: the "Press to Play music" prompt never returns
 const VOLUME = 0.25;
 const FIRST_GESTURES = ["pointerdown", "pointerup", "click", "keydown", "touchend"] as const;
 
@@ -19,6 +21,25 @@ export function MusicPlayer() {
   const [on, setOn] = useState(false);
   const [ready, setReady] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [hint, setHint] = useState(false); // the button is grown, asking the visitor to press it
+  const onRef = useRef(false);
+
+  useEffect(() => { onRef.current = on; if (on) setHint(false); }, [on]);
+
+  // Once the page has opened, and if the music has not started by itself, the button grows to ask the visitor to press it.
+  useEffect(() => {
+    if (!ready) return;
+    let seen = false, off = false;
+    try { seen = localStorage.getItem(SEEN) === "1"; off = localStorage.getItem(KEY) === "off"; } catch { /* private mode: it simply asks each visit */ }
+    if (seen || off) return;
+    const splashOn = document.documentElement.getAttribute("data-splash") !== "off";
+    const t = setTimeout(() => {
+      let pressed = false;
+      try { pressed = localStorage.getItem(SEEN) === "1"; } catch { /* ignore */ }
+      if (!onRef.current && !pressed) setHint(true); // never after the visitor has used the button, or once the music is playing
+    }, splashOn ? SPLASH_MS + 600 : 800);
+    return () => clearTimeout(t);
+  }, [ready]);
 
   const play = useCallback(() => {
     const a = audio.current;
@@ -66,6 +87,8 @@ export function MusicPlayer() {
   function toggle() {
     const a = audio.current;
     if (!a) return;
+    setHint(false);
+    try { localStorage.setItem(SEEN, "1"); } catch { /* ignore */ }
     if (on) {
       resume.current = false; a.pause(); setOn(false); setMuted(true);
       try { localStorage.setItem(KEY, "off"); } catch { /* ignore */ }
@@ -78,7 +101,7 @@ export function MusicPlayer() {
   if (!ready) return null;
   return (
     <button type="button" data-music-toggle onClick={toggle} aria-pressed={on} aria-label={on ? "Turn background music off" : "Turn background music on"}
-      className="fixed bottom-4 left-4 z-40 flex h-12 w-12 items-center overflow-hidden rounded-full border-2 border-brand bg-inverse text-inverse-foreground shadow-lg transition-[width,filter] duration-300 ease-out hover:w-36 hover:brightness-110 focus-visible:w-36 sm:bottom-6 sm:left-6">
+      className={`fixed bottom-4 left-4 z-40 flex h-12 items-center overflow-hidden rounded-full border-2 border-brand bg-inverse text-inverse-foreground shadow-lg transition-[width,filter] duration-300 ease-out hover:brightness-110 sm:bottom-6 sm:left-6 ${hint ? "w-56" : "w-12 hover:w-36 focus-visible:w-36"}`}>
       <span className="flex h-full w-11 shrink-0 items-center justify-center">
         {on ? (
           <span aria-hidden className="flex h-5 w-5 items-end justify-between">
@@ -93,7 +116,7 @@ export function MusicPlayer() {
           </span>
         )}
       </span>
-      <span aria-hidden className="whitespace-nowrap pr-4 text-sm font-semibold">{on ? "Music On" : "Music Off"}</span>
+      <span aria-hidden className="whitespace-nowrap pr-4 text-sm font-semibold">{hint ? "Press to Play music" : on ? "Music On" : "Music Off"}</span>
     </button>
   );
 }
