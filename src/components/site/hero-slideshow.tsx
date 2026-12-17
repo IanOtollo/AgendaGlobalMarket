@@ -12,8 +12,15 @@ const SLIDES = [
   { src: "/images/services/masonry.webp", name: "Masonry", to: "/services/masonry" },
   { src: "/images/services/landscaping-gardening.webp", name: "Landscaping & Gardening", to: "/services/landscaping-gardening" },
   { src: "/images/services/solar-water-energy.webp", name: "Solar Water & Energy", to: "/services/solar-water-energy" },
-  { src: "/images/services/laundry-upholstery.webp", name: "Cleaning, Laundry & Upholstery", to: "/services/specialised-cleaning" },
-  { src: "/images/services/pest-control.webp", name: "Fumigation & Pest Control", to: "/services/pest-control" },
+  { src: "/images/services/laundry-upholstery.webp", name: "Specialised Cleaning", to: "/services/specialised-cleaning" },
+  { src: "/images/services/laundry.webp", name: "Professional Laundry", to: "/services/laundry" },
+  { src: "/images/services/fumigation.webp", name: "Fumigation", to: "/services/fumigation" },
+  { src: "/images/services/pest-control.webp", name: "Pest Control", to: "/services/pest-control" },
+  { src: "/images/services/bedbug-removal.webp", name: "Bedbug Removal", to: "/services/bedbug-removal" },
+  { src: "/images/services/pet-control-trap.webp", name: "Pet Control", to: "/services/pet-control" },
+  { src: "/images/services/moving-storage.webp", name: "Moving & Storage", to: "/services/moving-storage" },
+  { src: "/images/services/curtains-draping.webp", name: "Curtains & Draping", to: "/services/curtains-draping" },
+  { src: "/images/services/cushions-seat-repairs.webp", name: "Cushions & Seat Repairs", to: "/services/cushions-seat-repairs" },
 ] as const;
 
 const EVERY_MS = 4500;
@@ -42,14 +49,14 @@ export function HeroSlideshow({ children }: { children: ReactNode }) {
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
       <div className="absolute inset-0 -z-10">
         <AnimatePresence initial={false}>
-          <motion.div key={s.src} className="absolute inset-0"
+          <motion.div key={s.src} className="absolute inset-0 lg:left-auto lg:w-[66%]"
             initial={{ opacity: 0, scale: reduce ? 1 : 1.08 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
             transition={{ duration: reduce ? 0 : 1.1, ease }}>
-            <Image src={s.src} alt={`${s.name}: a One Agenda Global Market professional at work`} fill priority={i === 0} sizes="100vw" className="object-cover" />
+            <Image src={s.src} alt={`${s.name}: a One Agenda Global Market professional at work`} fill priority={i === 0} sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover object-[50%_30%]" />
           </motion.div>
         </AnimatePresence>
-        {/* Navy wash: darker where the words sit (bottom on phones, left on desktop) */}
-        <div className="absolute inset-0 bg-gradient-to-t from-inverse via-inverse/80 to-inverse/35 lg:bg-gradient-to-r lg:from-inverse lg:via-inverse/75 lg:to-inverse/20" />
+        {/* On desktop the photograph fills the right two-thirds and fades into navy on the left, where the words sit, so the worker is never under the text. On phones the wash is at the bottom. */}
+        <div className="absolute inset-0 bg-gradient-to-t from-inverse via-inverse/75 to-inverse/20 lg:bg-gradient-to-r lg:from-inverse lg:from-30% lg:via-inverse/50 lg:via-45% lg:to-transparent lg:to-75%" />
       </div>
 
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-4 pb-10 pt-16 sm:px-6 lg:justify-center lg:px-8 lg:pb-14">

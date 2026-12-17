@@ -39,39 +39,45 @@ export default async function CategoryPage({ params }: { params: { category: str
     <>
       <JsonLd data={serviceLd(c.name, c.blurb, `/services/${c.slug}`)} />
       <JsonLd data={breadcrumbLd([{ label: "Home", href: "/" }, { label: "Services", href: "/services" }, { label: c.name, href: `/services/${c.slug}` }])} />
-      <Section className="!pb-8 !pt-8 md:!pt-12">
-        <Container>
-          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Services", href: "/services" }, { label: c.name }]} />
-          <div className={d ? "mt-4 grid items-center gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:gap-14" : "mt-4"}>
-            <div>
-              <h1 className="text-h1">{d?.title ?? `${c.name} professionals`}</h1>
-              <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">{c.blurb}</p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <ButtonLink href="#request" variant="accent" size="lg">Request a quote</ButtonLink>
-                <ButtonLink href="#professionals" variant="secondary" size="lg">Find a professional</ButtonLink>
-              </div>
-              {d && (
-                <>
-                  <h2 className="mt-8 text-h3">Our {c.name.toLowerCase()} solutions</h2>
-                  <ul className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
-                    {d.solutions.map((s) => (
-                      <li key={s} className="flex items-start gap-3 text-[16px] leading-snug">
-                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-on-accent"><Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden /></span>
-                        {s}
-                      </li>
-                    ))}
-                  </ul>
-                  {d.badges && <p className="mt-6 flex flex-wrap gap-2 text-sm font-medium">{d.badges.map((b) => <span key={b} className="rounded-full border border-border px-3 py-1">{b}</span>)}</p>}
-                </>
-              )}
+      {/* Full-width banner (as the reference): navy edge to edge, words at the left, photograph bleeding in from the right and fading into the navy */}
+      <section className="on-dark relative isolate overflow-hidden bg-inverse text-inverse-foreground">
+        <div className="relative h-56 sm:h-72 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[60%]">
+          {d?.image ? (
+            <Image src={d.image} alt={`${d.title}: a One Agenda Global Market professional at work`} fill priority unoptimized sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover object-[50%_30%]" />
+          ) : (
+            <div className="flex h-full items-center justify-center"><Icon className="h-24 w-24 text-brand" strokeWidth={1.25} aria-hidden /></div>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-inverse via-inverse/25 to-transparent lg:bg-gradient-to-r lg:from-inverse lg:from-5% lg:via-inverse/70 lg:via-30% lg:to-transparent lg:to-85%" />
+        </div>
+        <Container className="relative lg:flex lg:min-h-[26rem] lg:flex-col lg:justify-center lg:py-10">
+          <div className="pb-10 lg:max-w-[46%] lg:pb-0">
+            <div className="[&_*]:!text-inverse-foreground/75 [&_[aria-current=page]]:!text-inverse-foreground"><Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Services", href: "/services" }, { label: c.name }]} /></div>
+            <p className="mt-6 text-small font-semibold uppercase tracking-widest text-brand">Service</p>
+            <h1 className="mt-2 text-h1">{d?.title ?? `${c.name} professionals`}</h1>
+            <p className="mt-3 max-w-[44ch] text-lg text-inverse-foreground/85">{c.blurb}</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <ButtonLink href="#request" variant="accent" size="lg">Request a quote</ButtonLink>
+              <ButtonLink href="#professionals" variant="secondary" size="lg" className="!border-inverse-foreground/60 !bg-transparent !text-inverse-foreground hover:!bg-inverse-foreground/15">Find a professional</ButtonLink>
             </div>
-            {d && (
-              <div className="relative aspect-[4/5] w-full max-w-sm justify-self-start overflow-hidden rounded-card border border-border bg-muted lg:max-w-none lg:justify-self-end">
-                {!d.image && <div className="on-dark flex h-full flex-col items-center justify-center gap-4 bg-inverse p-8 text-center text-inverse-foreground"><Icon className="h-20 w-20 text-brand" strokeWidth={1.25} aria-hidden /><p className="text-h3">{c.name}</p></div>}
-                {d.image && <Image src={d.image} alt={`${d.title}: a One Agenda Global Market professional at work`} fill priority unoptimized sizes="(min-width: 1024px) 380px, 90vw" className="object-cover object-center" />}
-              </div>
-            )}
           </div>
+        </Container>
+      </section>
+      <Section className="!pb-8 !pt-10">
+        <Container>
+          {d && (
+            <div className="mt-10">
+              <h2 className="text-h3">Our {c.name.toLowerCase()} solutions</h2>
+              <ul className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+                {d.solutions.map((s) => (
+                  <li key={s} className="flex items-start gap-3 text-[16px] leading-snug">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-on-accent"><Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden /></span>
+                    {s}
+                  </li>
+                ))}
+              </ul>
+              {d.badges && <p className="mt-6 flex flex-wrap gap-2 text-sm font-medium">{d.badges.map((b) => <span key={b} className="rounded-full border border-border px-3 py-1">{b}</span>)}</p>}
+            </div>
+          )}
         </Container>
       </Section>
       <Section id="request" className="scroll-mt-20 border-t border-border bg-muted">

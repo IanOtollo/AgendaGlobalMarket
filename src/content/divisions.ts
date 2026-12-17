@@ -5,7 +5,7 @@ export type Division = {
   intro: string[]; lead: string; // intro paragraphs; the line that introduces the list
   groups: { title?: string; items: string[] }[];
   closing: string[];
-  image: string; // under /public/images/services
+  image: string; // under /public/images (divisions/ and services/)
   trades: string[]; // the service pages (names in DEFAULT_TRADES) that belong to this division
 };
 
@@ -19,7 +19,7 @@ export const DIVISIONS: Division[] = [
       "Solar water heating systems and repairs.", "General household repairs and maintenance.",
     ] }],
     closing: ["From minor repairs to essential property improvements, our objective is to provide dependable workmanship and solutions that last."],
-    image: "/images/services/plumbing.webp",
+    image: "/images/divisions/home-maintenance.webp",
     trades: ["Plumbing", "Electrical", "Painting", "Masonry", "Carpentry", "Solar Water & Energy"],
   },
   {
@@ -45,7 +45,7 @@ export const DIVISIONS: Division[] = [
       "Our objective is to provide convenient, dependable and professional cleaning solutions that help keep your home and workplace clean, fresh and comfortable.",
       "From everyday laundry to specialised fabric and upholstery cleaning, One Agenda takes care of the details that matter.",
     ],
-    image: "/images/services/laundry-upholstery.webp",
+    image: "/images/divisions/cleaning-laundry.webp",
     trades: ["Specialised Cleaning", "Laundry", "Curtains & Draping", "Cushions & Seat Repairs", "Moving & Storage"],
   },
   {
@@ -59,7 +59,7 @@ export const DIVISIONS: Division[] = [
       "Bedbug treatment and eradication.", "General household pest control.", "Residential and commercial fumigation.", "Preventive pest-control treatments.", "Specialised pest-management solutions.",
     ] }],
     closing: ["Our focus is to help clients maintain healthier, safer and more hygienic environments through appropriate treatment and preventive measures."],
-    image: "/images/services/pest-control.webp",
+    image: "/images/divisions/pest-control-hygiene.webp",
     trades: ["Bedbug Removal", "Pest Control", "Fumigation", "Pet Control"],
   },
   {
@@ -71,7 +71,7 @@ export const DIVISIONS: Division[] = [
     lead: "Our services include:",
     groups: [{ items: ["Landscaping.", "Gardening and lawn maintenance.", "Compound cleaning.", "Garden improvement and upkeep.", "General outdoor property care."] }],
     closing: ["Whether maintaining an existing garden or improving an outdoor space, we aim to deliver practical and visually appealing results."],
-    image: "/images/services/landscaping-gardening.webp",
+    image: "/images/divisions/outdoor-garden.webp",
     trades: ["Landscaping & Gardening"],
   },
 ];

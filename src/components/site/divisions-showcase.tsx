@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { DIVISIONS } from "@/content/divisions";
 import { track } from "@/lib/analytics";
@@ -10,18 +10,34 @@ import { cn } from "@/lib/utils";
 import { useTrades } from "./providers";
 
 const ease = [0.16, 1, 0.3, 1] as const;
+const TURN_MS = 3000; // how long each panel stays open before the next one opens
 
 /**
- * The four divisions as tall photo panels. From `lg` they sit side by side and the one you point at (or tab to) widens to show its tagline,
- * its services and the button; the others fold down to a letter and a vertical name. Below `lg` they stack as full-photo cards with
- * everything visible. Each whole panel opens its division page; the service links sit above that link.
+ * The four divisions as tall photo panels. From `lg` they sit side by side and one at a time widens (every 3 seconds; tabbing to one opens it and pauses the turns) to show its tagline,
+ * its services and the button; the others fold down to a letter and a name written across. Below `lg` they stack as full-photo cards with
+ * everything visible. The panels take turns opening on their own (the cursor has no effect). Each whole panel opens its division page; the service links sit above that link.
  */
 export function DivisionsShowcase() {
   const trades = useTrades();
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
+  const [focused, setFocused] = useState(false); // keyboard users: the turn-taking pauses while focus is inside
   const rail = useRef<HTMLUListElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const seen = useInView(stage, { margin: "-15% 0px" });
+  const [wide, setWide] = useState(false);
+  const auto = wide && !reduce && seen && !focused; // desktop: the panels take turns opening, every 3 seconds, whatever the cursor does
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const set = () => setWide(mq.matches);
+    set(); mq.addEventListener("change", set);
+    return () => mq.removeEventListener("change", set);
+  }, []);
+  useEffect(() => {
+    if (!auto) return;
+    const t = setTimeout(() => setActive((a) => (a + 1) % DIVISIONS.length), TURN_MS);
+    return () => clearTimeout(t);
+  }, [auto, active]);
   const [page, setPage] = useState(0); // which card is in view on a phone
   const [phone, setPhone] = useState(false);
   const [shift, setShift] = useState(0); // how far the row has to travel, in px
@@ -61,18 +77,18 @@ export function DivisionsShowcase() {
         const on = active === i;
         const inside = trades.filter((t) => d.trades.includes(t.name));
         return (
-          <li key={d.slug} onMouseEnter={() => setActive(i)} onFocusCapture={() => setActive(i)}
+          <li key={d.slug} onFocusCapture={() => { setActive(i); setFocused(true); }} onBlurCapture={() => setFocused(false)}
             className={cn("on-dark group relative isolate min-h-[28rem] w-[84%] shrink-0 overflow-hidden rounded-3xl bg-inverse text-inverse-foreground sm:w-[56%] lg:min-h-0 lg:w-auto lg:shrink lg:basis-0",
-              reduce ? "" : "lg:transition-[flex-grow] lg:duration-[650ms] lg:ease-[cubic-bezier(0.16,1,0.3,1)]", on ? "lg:grow-[3.6]" : "lg:grow-[1]")}>
+              reduce ? "" : "lg:transition-[flex-grow] lg:duration-[650ms] lg:ease-[cubic-bezier(0.16,1,0.3,1)]", on ? "lg:grow-[3]" : "lg:grow-[1]")}>
             <Image src={d.image} alt="" fill sizes="(min-width: 1024px) 40vw, 100vw" className={cn("-z-10 object-cover transition-transform duration-700 ease-ui", on ? "lg:scale-105" : "lg:scale-100")} />
             {/* Navy wash: keeps white words readable, lighter on the open panel so the photo shows */}
             <span aria-hidden className={cn("absolute inset-0 -z-10 bg-inverse transition-opacity duration-500", on ? "opacity-60 lg:opacity-45" : "opacity-60 lg:opacity-75")} />
             <span aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-inverse via-inverse/70 to-transparent" />
 
-            {/* Folded state (desktop, not the open panel): the letter and a vertical name */}
-            <div aria-hidden className={cn("absolute inset-0 hidden flex-col items-center justify-between py-6 transition-opacity duration-300 lg:flex", on ? "pointer-events-none opacity-0" : "opacity-100")}>
+            {/* Folded state (desktop, not the open panel): the letter, then the name written across, bottom left */}
+            <div aria-hidden className={cn("absolute inset-0 hidden flex-col justify-between p-5 transition-opacity duration-300 lg:flex", on ? "pointer-events-none opacity-0" : "opacity-100")}>
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand text-xl font-bold text-on-accent">{d.letter}</span>
-              <span className="text-xl font-semibold tracking-wide [text-orientation:mixed] [writing-mode:vertical-rl] rotate-180">{d.short}</span>
+              <span className="text-xl font-semibold leading-tight tracking-tight [text-wrap:balance] hyphens-auto">{d.short}</span>
             </div>
 
             {/* Open state: always shown below lg */}
@@ -94,6 +110,8 @@ export function DivisionsShowcase() {
                 <span aria-hidden className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand px-5 text-base font-semibold text-on-accent transition-transform duration-150 group-hover:translate-x-0.5">View this division <ArrowRight className="h-4 w-4" /></span>
               </div>
             </div>
+            {/* Desktop: a thin bar fills over the 3 seconds the panel stays open, so it is clear when the next one opens */}
+            {on && auto && <motion.span aria-hidden key={`bar-${active}`} className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-1 origin-left bg-brand lg:block" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: TURN_MS / 1000, ease: "linear" }} />}
           </li>
         );
       })}
