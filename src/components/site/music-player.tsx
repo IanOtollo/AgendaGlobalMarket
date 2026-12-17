@@ -6,6 +6,7 @@ import { SPLASH_MS } from "@/components/site/splash-screen";
 const TRACKS = ["/audio/music-2.mp3", "/audio/music-3.mp3", "/audio/music-1.mp3"]; // the site opens with music-2
 const KEY = "agm-music"; // "off" once a visitor has switched the music off
 const SEEN = "agm-music-seen"; // set once the visitor has pressed the button: the "Press to Play music" prompt never returns
+const HINT_MS = 5000; // how long "Press to Play music" stays open
 const VOLUME = 0.25;
 const FIRST_GESTURES = ["pointerdown", "pointerup", "click", "keydown", "touchend"] as const;
 
@@ -33,12 +34,15 @@ export function MusicPlayer() {
     try { seen = localStorage.getItem(SEEN) === "1"; off = localStorage.getItem(KEY) === "off"; } catch { /* private mode: it simply asks each visit */ }
     if (seen || off) return;
     const splashOn = document.documentElement.getAttribute("data-splash") !== "off";
+    let hide: ReturnType<typeof setTimeout> | undefined;
     const t = setTimeout(() => {
       let pressed = false;
       try { pressed = localStorage.getItem(SEEN) === "1"; } catch { /* ignore */ }
-      if (!onRef.current && !pressed) setHint(true); // never after the visitor has used the button, or once the music is playing
+      if (onRef.current || pressed) return; // never after the visitor has used the button, or once the music is playing
+      setHint(true);
+      hide = setTimeout(() => setHint(false), HINT_MS); // the prompt stays for 5 seconds only, then the button settles back to its small circle
     }, splashOn ? SPLASH_MS + 600 : 800);
-    return () => clearTimeout(t);
+    return () => { clearTimeout(t); clearTimeout(hide); };
   }, [ready]);
 
   const play = useCallback(() => {
