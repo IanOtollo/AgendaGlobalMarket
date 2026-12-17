@@ -48,15 +48,20 @@ export function HeroSlideshow({ children }: { children: ReactNode }) {
     <section className="on-dark relative isolate flex min-h-[calc(100svh-6.5rem)] flex-col overflow-hidden bg-inverse text-inverse-foreground" role="region" aria-roledescription="carousel" aria-label="Our services in pictures"
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
       <div className="absolute inset-0 -z-10">
-        <AnimatePresence initial={false}>
-          <motion.div key={s.src} className="absolute inset-0 lg:left-auto lg:w-[66%]"
-            initial={{ opacity: 0, scale: reduce ? 1 : 1.08 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
-            transition={{ duration: reduce ? 0 : 1.1, ease }}>
-            <Image src={s.src} alt={`${s.name}: a One Agenda Global Market professional at work`} fill priority={i === 0} sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover object-[50%_30%]" />
-          </motion.div>
-        </AnimatePresence>
+        {reduce ? (
+          <AnimatePresence initial={false}>
+            <motion.div key={s.src} className="absolute inset-0 lg:left-auto lg:w-[66%]"
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0 }}>
+              <Image src={s.src} alt={`${s.name}: a One Agenda Global Market professional at work`} fill priority sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover object-[50%_30%]" />
+            </motion.div>
+          </AnimatePresence>
+        ) : (
+          /* Silent looping film of the services at work; the first photograph shows until it plays */
+          <video className="absolute inset-x-0 top-0 h-[58%] w-full object-cover object-[60%_30%] lg:inset-y-0 lg:left-auto lg:h-full lg:w-[66%] lg:object-[50%_30%]"
+            src="/video/hero.mp4" poster="/video/hero-poster.jpg" autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
+        )}
         {/* On desktop the photograph fills the right two-thirds and fades into navy on the left, where the words sit, so the worker is never under the text. On phones the wash is at the bottom. */}
-        <div className="absolute inset-0 bg-gradient-to-t from-inverse via-inverse/75 to-inverse/20 lg:bg-gradient-to-r lg:from-inverse lg:from-30% lg:via-inverse/50 lg:via-45% lg:to-transparent lg:to-75%" />
+        <div className="absolute inset-0 bg-gradient-to-t from-inverse from-45% via-inverse/60 via-60% to-transparent lg:bg-gradient-to-r lg:from-inverse lg:from-30% lg:via-inverse/50 lg:via-45% lg:to-transparent lg:to-75%" />
       </div>
 
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-4 pb-10 pt-16 sm:px-6 lg:justify-center lg:px-8 lg:pb-14">
