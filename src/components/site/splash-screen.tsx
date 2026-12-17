@@ -35,8 +35,13 @@ export function SplashScreen() {
         <motion.div id="splash" role="status" aria-live="polite" key="splash"
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-8 bg-background px-6 text-center"
           initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : 0.5, ease }}>
-          <motion.div initial={reduce ? false : { opacity: 0, scale: 0.94, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.9, ease }}>
-            <Image src="/brand/logo.png" alt="One Agenda Global Market" width={780} height={638} priority className="h-auto w-[min(78vw,26rem)]" />
+          <motion.div className="relative overflow-hidden" initial={reduce ? false : { opacity: 0, scale: 0.94, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.9, ease }}>
+            {/* Shimmer: the logo rests dimmed and a band of full colour sweeps through it again and again while the page loads */}
+            <Image src="/brand/logo.png" alt="One Agenda Global Market" width={780} height={638} priority className={reduce ? "h-auto w-[min(78vw,26rem)]" : "h-auto w-[min(78vw,26rem)] opacity-30"} />
+            {!reduce && (
+              <Image src="/brand/logo.png" alt="" aria-hidden width={780} height={638} priority
+                className="pointer-events-none absolute inset-0 h-auto w-full animate-[sweep_1.6s_ease-in-out_infinite] [-webkit-mask-image:linear-gradient(105deg,transparent_30%,black_50%,transparent_70%)] [-webkit-mask-repeat:no-repeat] [-webkit-mask-size:260%_100%] [mask-image:linear-gradient(105deg,transparent_30%,black_50%,transparent_70%)] [mask-repeat:no-repeat] [mask-size:260%_100%]" />
+            )}
           </motion.div>
           <motion.p className="max-w-[28ch] text-xl font-semibold leading-snug tracking-tight text-foreground sm:max-w-none sm:text-3xl"
             initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease, delay: reduce ? 0 : 0.5 }}>

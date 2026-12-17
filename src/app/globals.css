@@ -92,3 +92,7 @@ h1, h2, h3 { @apply tracking-tight leading-tight; }
 /* Opening splash: hidden before paint for visitors who saw it recently (see splash-screen.tsx); page does not scroll while it shows. */
 html[data-splash="off"] #splash { display: none; }
 html.splash-lock { overflow: hidden; }
+
+/* Music button bars rise and fall while the music plays; loading-screen logo shimmer (a band of colour sweeping through the dimmed logo) */
+@keyframes eq { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+@keyframes sweep { from { -webkit-mask-position: 92% 0; mask-position: 92% 0; } to { -webkit-mask-position: 8% 0; mask-position: 8% 0; } }

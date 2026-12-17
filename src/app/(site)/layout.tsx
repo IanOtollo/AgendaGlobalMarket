@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { ScrollToTop } from "@/components/site/scroll-to-top";
 import { WhatsAppFloat } from "@/components/site/whatsapp-float";
+import { MusicPlayer } from "@/components/site/music-player";
 import { Analytics } from "@/components/site/analytics";
 import { SPLASH_GUARD, SplashScreen } from "@/components/site/splash-screen";
 import { getPublicPros, getPublicSettings } from "@/server/public";
@@ -29,6 +30,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <SiteFooter phone={settings.adminPhone} trades={settings.trades} />
         <ScrollToTop />
         <WhatsAppFloat phone={settings.adminPhone} />
+        <MusicPlayer />
       </div>
       <Analytics />
     </SiteProviders>
