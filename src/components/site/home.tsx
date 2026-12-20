@@ -323,7 +323,7 @@ export function BecomeProBand() {
         <div>
           <h2 className="text-h2">Are you a skilled professional?</h2>
           <p className="mt-4 max-w-[52ch] text-lg text-muted-foreground">Apply to join the <Highlight>One Agenda Global Market</Highlight> network. We vet you, verify you, and bring you the jobs.</p>
-          <div className="mt-8"><ButtonLink href="/become-a-pro" variant="primary" size="lg" onClick={() => track("pro_apply_clicked", { from: "home" })}>Apply to join</ButtonLink></div>
+          <div className="mt-8"><ButtonLink href="/become-a-professional" variant="primary" size="lg" onClick={() => track("pro_apply_clicked", { from: "home" })}>Apply to join</ButtonLink></div>
         </div>
         <ul className="space-y-4 text-base">
           {["Jobs booked for you through one office", "Scheduling handled so your days do not clash", "A verified, rated public profile customers can trust"].map((t) => (

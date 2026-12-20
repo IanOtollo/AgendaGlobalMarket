@@ -278,6 +278,6 @@ export function SiteRouteSkeleton({ path: forced }: { path?: string } = {}) {
   if (seg[0] === "pros" && seg.length >= 2) return <ProSk />;
   if (seg[0] === "request-a-quote") return <QuoteSk />;
   if (seg[0] === "corporate") return <CorporateSk />;
-  if (seg[0] === "become-a-pro") return <JoinSk />;
+  if (seg[0] === "become-a-professional") return <JoinSk />;
   return <ContentSk />;
 }

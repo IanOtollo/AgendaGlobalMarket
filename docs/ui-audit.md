@@ -27,7 +27,7 @@ Public: `/` (single long page: banner, header, hero + trade picker, professional
 Admin (`/admin/*`, noindex): dashboard, work orders (list, new, detail), schedule, team, customers, settings, invoice print view.
 
 Missing from the target sitemap: `/services`, `/services/[category]`, `/services/[category]/[area]`,
-`/pros/[slug]`, `/how-it-works`, `/trust-and-safety`, `/become-a-pro`, `/about`, `/contact`, `/help`,
+`/pros/[slug]`, `/how-it-works`, `/trust-and-safety`, `/become-a-professional`, `/about`, `/contact`, `/help`,
 `/legal/*` (cookies, pro agreement, cancellation and refunds, acceptable use), `/accessibility`.
 
 ## 3. Component inventory
@@ -60,7 +60,7 @@ Not present, needed by the spec: Chip, Sheet (bottom sheet), Skeleton, Tabs, Acc
 5. **Location flow breaks the spec.** The browser permission prompt fires on page load with no soft-ask; there is no manual area picker or search, no header location chip, no remembered choice, no "how to enable" help when denied.
 6. **The data model cannot support decision-relevant facts** (see section 4, item 3), so cards show only name, trade, experience, rating, distance and qualifications.
 7. **Trust has no backing content.** No guarantee, verification, payment or support information exists to put in a trust band or FAQ, and only one rating exists in the system.
-8. **One page does everything.** No services, how-it-works, trust, become-a-pro, about, contact or help pages; the footer is a single block with no popular-area links.
+8. **One page does everything.** No services, how-it-works, trust, become-a-professional, about, contact or help pages; the footer is a single block with no popular-area links.
 9. **Legal coverage is incomplete.** Only Terms and Privacy exist (under `/terms`, `/privacy`). Missing: Cookies, Pro Agreement, Cancellation and Refunds, Acceptable Use, Accessibility. No "In short" summaries, no scroll-spy, no draft-for-counsel marker.
 10. **Weak form-control contrast.** Hairline border `#DCDFE5` on white is 1.34:1 (WCAG 1.4.11 needs 3:1 for control boundaries). Input focus is only a 40%-opacity border change. Affects admin inputs and the custom Select.
 11. **Accessibility semantics.** Filter "tabs" use `role="tab"` with no arrow-key behaviour or tab panels; no skip link; no live region announcing result counts; star ratings expose no text alternative in the `Stars` component.

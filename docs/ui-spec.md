@@ -82,7 +82,7 @@ The project already has a color theme. Keep it. Do NOT introduce new hues, gradi
 
 # 4. SITEMAP
 / · /services · /services/[category] · /services/[category]/[area] · /pros/[slug] · /how-it-works ·
-/trust-and-safety · /become-a-pro · /about · /contact · /help ·
+/trust-and-safety · /become-a-professional · /about · /contact · /help ·
 /legal/terms · /legal/privacy · /legal/cookies · /legal/pro-agreement · /legal/cancellation-refunds ·
 /legal/acceptable-use · /accessibility
 

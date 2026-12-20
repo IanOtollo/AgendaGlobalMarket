@@ -8,7 +8,7 @@ import { TrackedLink } from "@/components/site/tracked-link";
 import { waUrl } from "@/lib/contact";
 import { getPublicSettings } from "@/server/public";
 
-export const metadata: Metadata = { title: "Become a pro", description: "Apply to join the One Agenda Global Market network. Every professional is vetted and verified by the office before being listed.", alternates: { canonical: "/become-a-pro" } };
+export const metadata: Metadata = { title: "Become a professional", description: "Apply to join the One Agenda Global Market network. Every professional is vetted and verified by the office before being listed.", alternates: { canonical: "/become-a-pro" } };
 export const revalidate = 30; // rebuilt in the background at most this often, so traffic is served from cache
 
 const STEPS = [
@@ -22,7 +22,7 @@ export default async function Page() {
   const apply = waUrl(adminPhone, "Hi, I would like to apply as a professional.");
   return (
     <>
-      <PageHero crumbs={[{ label: "Become a pro" }]} title={<>Work with <Highlight>One Agenda Global Market</Highlight></>} lead="Are you a skilled tradesperson? Join a managed network: the office brings you the jobs and handles scheduling, and customers trust you because you have been verified." />
+      <PageHero crumbs={[{ label: "Become a professional" }]} title={<>Work with <Highlight>One Agenda Global Market</Highlight></>} lead="Are you a skilled tradesperson? Join a managed network: the office brings you the jobs and handles scheduling, and customers trust you because you have been verified." />
       <Section aria-labelledby="steps-h">
         <Container>
           <h2 id="steps-h" className="text-h2">How joining works</h2>

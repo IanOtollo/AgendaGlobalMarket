@@ -90,7 +90,7 @@ export function SiteHeader() {
             </div>
             <Link href="/corporate" className={navLink}>Corporate</Link>
             <Link href="/how-it-works" className={navLink}>How it works</Link>
-            <Link href="/become-a-pro" className={navLink}>For professionals</Link>
+            <Link href="/become-a-professional" className={navLink}>For professionals</Link>
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
@@ -113,7 +113,7 @@ export function SiteHeader() {
               <li><Link href="/services" className="flex min-h-12 items-center border-b border-border text-base font-semibold">All services</Link></li>
             </ul>
             <ul className="mt-4">
-              {[["Make a Booking", "/request-a-quote?mode=book"], ["Corporate clients", "/corporate"], ["How it works", "/how-it-works"], ["For professionals", "/become-a-pro"], ["Trust and safety", "/trust-and-safety"], ["About", "/about"], ["Contact", "/contact"], ["FAQ", "/help"]].map(([l, h]) => (
+              {[["Make a Booking", "/request-a-quote?mode=book"], ["Corporate clients", "/corporate"], ["How it works", "/how-it-works"], ["For professionals", "/become-a-professional"], ["Trust and safety", "/trust-and-safety"], ["About", "/about"], ["Contact", "/contact"], ["FAQ", "/help"]].map(([l, h]) => (
                 <li key={h}><Link href={h} className="flex min-h-12 items-center border-b border-border text-base">{l}</Link></li>
               ))}
             </ul>

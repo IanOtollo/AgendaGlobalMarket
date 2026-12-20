@@ -32,6 +32,7 @@ export default {
     return [
       // Area pages are gone (where a pro is based is private): old links land on the service page.
       { source: "/services/:category/:area", destination: "/services/:category", statusCode: 301 },
+      { source: "/become-a-pro", destination: "/become-a-professional", statusCode: 301 },
       { source: "/terms", destination: "/legal/terms", statusCode: 301 },
       { source: "/privacy", destination: "/legal/privacy", statusCode: 301 },
       { source: "/legal/accessibility", destination: "/accessibility", statusCode: 301 },
