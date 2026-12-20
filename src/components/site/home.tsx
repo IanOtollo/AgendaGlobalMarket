@@ -63,7 +63,7 @@ export function HomeHero() {
           </h1>
           <p className="mt-4 max-w-[34rem] text-lg leading-relaxed text-inverse-foreground/85 sm:mt-6 sm:text-xl">Everything your home and property need. One trusted partner.</p>
           <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
-            <ButtonLink href="/request-a-quote?mode=book" variant="accent" size="lg" onClick={() => track("hero_cta_clicked", { cta: "make_a_booking" })}>Make a Booking</ButtonLink>
+            <ButtonLink href="/request-a-quote" variant="accent" size="lg" onClick={() => track("hero_cta_clicked", { cta: "request_a_quote" })}>Request a Quote</ButtonLink>
             <ButtonLink href="/request-a-quote?mode=book" variant="secondary" size="lg" className="!border-inverse-foreground/60 !bg-transparent !text-inverse-foreground hover:!bg-inverse-foreground/15" onClick={() => track("hero_cta_clicked", { cta: "make_a_booking" })}>Make a Booking</ButtonLink>
           </div>
           <p className="mt-6 flex items-start gap-3 rounded-2xl border border-inverse-foreground/25 bg-inverse/60 p-4 text-[14px] leading-relaxed backdrop-blur sm:text-[15px]">

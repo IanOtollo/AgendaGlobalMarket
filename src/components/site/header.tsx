@@ -97,7 +97,7 @@ export function SiteHeader() {
             <div className={cn("hidden w-72 transition-all duration-240 ease-ui xl:block", heroSearchVisible ? "pointer-events-none translate-y-1 opacity-0" : "translate-y-0 opacity-100")} aria-hidden={heroSearchVisible}>
               <SearchBox variant="compact" />
             </div>
-            <ButtonLink href="/request-a-quote" variant="accent" className="hidden lg:inline-flex">Make a Booking</ButtonLink>
+            <ButtonLink href="/request-a-quote?mode=book" variant="accent" className="hidden lg:inline-flex">Make a Booking</ButtonLink>
             <button onClick={() => setMenu(true)} aria-label="Open menu" className="flex h-11 w-11 items-center justify-center rounded-lg border border-border-strong lg:hidden"><Menu className="h-5 w-5" /></button>
           </div>
         </Container>
