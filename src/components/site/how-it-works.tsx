@@ -6,7 +6,7 @@ import { digits } from "@/lib/utils";
 import { track } from "@/lib/analytics";
 
 const STEPS = [
-  { n: "1", t: "Choose a trade", d: "Compare pros by experience, ratings and area." },
+  { n: "1", t: "Choose a trade", d: "Compare professionals by experience, ratings and area." },
   { n: "2", t: "Message the office", d: "WhatsApp or call. One number for every booking." },
   { n: "3", t: "We confirm the details", d: "Time and price are agreed before work starts." },
 ];

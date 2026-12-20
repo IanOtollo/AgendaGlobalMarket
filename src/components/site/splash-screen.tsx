@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
-export const SPLASH_MS = 3200;
+export const SPLASH_MS = 5500;
 const KEY = "agm-splash-at";
 const AGAIN_AFTER_MS = 30 * 60 * 1000; // a visit after this long away sees the splash again
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -15,7 +15,7 @@ const ease = [0.16, 1, 0.3, 1] as const;
  */
 export const SPLASH_GUARD = `try{var t=+localStorage.getItem("${KEY}"),n=performance.getEntriesByType("navigation")[0];if(t&&Date.now()-t<${AGAIN_AFTER_MS}&&!(n&&n.type==="reload"))document.documentElement.setAttribute("data-splash","off")}catch(e){}`;
 
-/** The opening screen: the logo, large and readable, with the brand line under it, for 3.2 seconds. */
+/** The opening screen: the logo, large and readable, with the brand line under it, for 5.5 seconds. */
 export function SplashScreen() {
   const reduce = useReducedMotion();
   const [show, setShow] = useState(true);

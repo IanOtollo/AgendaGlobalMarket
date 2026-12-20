@@ -22,7 +22,7 @@ export function CategoryRail({ selected, onSelect, hrefFor }: { selected?: strin
             <span className={cn("flex aspect-[5/3] w-full shrink-0 items-center justify-center", on ? "bg-primary text-primary-foreground" : "bg-muted text-foreground")}>
               <Icon className="h-8 w-8" strokeWidth={1.5} aria-hidden />
             </span>
-            <span className="block px-2.5 py-2"><span className="block text-[14px] font-semibold leading-snug">{c.name}</span><span className="block text-small text-muted-foreground">{n} {n === 1 ? "pro" : "pros"}</span></span>
+            <span className="block px-2.5 py-2"><span className="block text-[14px] font-semibold leading-snug">{c.name}</span><span className="block text-small text-muted-foreground">{n} {c.name.toLowerCase()} {n === 1 ? "professional" : "professionals"}</span></span>
           </>
         );
         const cls = cn(tile, on ? "border-primary bg-primary/[0.08] ring-1 ring-primary" : "border-border bg-card hover:border-border-strong hover:bg-muted");

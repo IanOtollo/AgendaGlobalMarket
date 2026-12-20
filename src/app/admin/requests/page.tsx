@@ -14,8 +14,8 @@ import type { Request, RequestKind } from "@/lib/types";
 
 const TABS = [["new", "New"], ["converted", "Work order created"], ["dismissed", "Dismissed"]] as const;
 
-const KIND_LABEL: Record<RequestKind, string> = { enquiry: "Enquiry", quote: "Quotation", booking: "Booking", corporate: "Corporate", application: "Pro application" };
-const KIND_FILTERS: [RequestKind | "all", string][] = [["all", "All"], ["quote", "Quotations"], ["booking", "Bookings"], ["corporate", "Corporate"], ["application", "Pro applications"], ["enquiry", "Enquiries"]];
+const KIND_LABEL: Record<RequestKind, string> = { enquiry: "Enquiry", quote: "Quotation", booking: "Booking", corporate: "Corporate", application: "Professional application" };
+const KIND_FILTERS: [RequestKind | "all", string][] = [["all", "All"], ["quote", "Quotations"], ["booking", "Bookings"], ["corporate", "Corporate"], ["application", "Professional applications"], ["enquiry", "Enquiries"]];
 const kindOf = (r: Request): RequestKind => r.kind ?? "enquiry";
 
 const ago = (iso: string) => {

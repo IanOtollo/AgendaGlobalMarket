@@ -70,7 +70,7 @@ export default function Dashboard() {
         <section className={card}>
           <header className="border-b border-border px-5 py-4">
             <h2 className="font-semibold">Needs attention</h2>
-            <p className="text-sm text-muted-foreground">Jobs without a provider, urgent jobs, and charges from pros to review.</p>
+            <p className="text-sm text-muted-foreground">Jobs without a provider, urgent jobs, and charges from professionals to review.</p>
           </header>
           <ul className="divide-y divide-border">
             {needs.slice(0, LIST_PREVIEW).map((w) => (

@@ -191,7 +191,7 @@ export function getLegalDocs(): Record<string, LegalDoc> {
   };
 
   const proAgreement: LegalDoc = {
-    slug: "pro-agreement", title: "Pro Agreement", updated: LEGAL_UPDATED, changelog: log,
+    slug: "pro-agreement", title: "Professional Agreement", updated: LEGAL_UPDATED, changelog: log,
     description: "The terms for professionals who are listed and booked through our office.",
     sections: [
       { id: "status", title: "Your status", summary: "You are independent. You are not our employee.", clauses: [
@@ -319,7 +319,7 @@ export function getLegalDocs(): Record<string, LegalDoc> {
 }
 
 export const LEGAL_LINKS = [
-  ["terms", "Terms of Service"], ["privacy", "Privacy Policy"], ["cookies", "Cookie Policy"], ["pro-agreement", "Pro Agreement"],
+  ["terms", "Terms of Service"], ["privacy", "Privacy Policy"], ["cookies", "Cookie Policy"], ["pro-agreement", "Professional Agreement"],
   ["cancellation-refunds", "Cancellations and Refunds"], ["acceptable-use", "Acceptable Use"],
 ] as const;
 

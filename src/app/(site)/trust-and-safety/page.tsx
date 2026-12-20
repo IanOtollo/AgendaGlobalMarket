@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Trust and safety", description: "How
 export const revalidate = 30; // rebuilt in the background at most this often, so traffic is served from cache
 
 const POINTS = [
-  { t: "Verified, registered and identifiable", d: "We only send verified and registered pros to your house and property. Our staff always carry their original ID and official employment badge and uniform." },
+  { t: "Verified, registered and identifiable", d: "We only send verified and registered professionals to your house and property. Our staff always carry their original ID and official employment badge and uniform." },
   { t: "One office handles every booking", d: "You always know who to call. The office confirms the time and price with you, and is your contact if anything changes." },
   { t: "Professionals are listed with their details", d: "Before a professional is listed, we review the qualifications and experience they give us. Their profile shows those details and their ratings." },
   { t: "No double-booking", d: "Professionals are scheduled so one person is never booked for two jobs at the same time." },

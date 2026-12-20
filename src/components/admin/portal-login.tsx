@@ -45,7 +45,7 @@ export function PortalLogin({ p }: { p: Provider }) {
     <section className="space-y-3 rounded-lg border border-border/60 p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="flex items-center gap-2 text-sm font-semibold"><KeyRound className="h-4 w-4" aria-hidden /> Pro portal login</h3>
+          <h3 className="flex items-center gap-2 text-sm font-semibold"><KeyRound className="h-4 w-4" aria-hidden /> Professional portal login</h3>
           <p className="mt-0.5 text-xs text-muted-foreground">Lets them see their own jobs, start work and enter their charges. They cannot see anyone else&apos;s work.</p>
         </div>
       </div>

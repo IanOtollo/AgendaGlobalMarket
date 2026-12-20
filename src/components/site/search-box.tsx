@@ -82,7 +82,7 @@ export function SearchBox({ variant = "hero", className }: { variant?: "hero" | 
         </div>
         {hero && (
           <>
-            <div className="p-2"><Button variant="accent" size="lg" block className="sm:w-auto" onClick={submit}>Find pros</Button></div>
+            <div className="p-2"><Button variant="accent" size="lg" block className="sm:w-auto" onClick={submit}>Find professionals</Button></div>
           </>
         )}
       </div>

@@ -90,15 +90,14 @@ export function SiteHeader() {
             </div>
             <Link href="/corporate" className={navLink}>Corporate</Link>
             <Link href="/how-it-works" className={navLink}>How it works</Link>
-            <Link href="/become-a-pro" className={navLink}>For pros</Link>
+            <Link href="/become-a-pro" className={navLink}>For professionals</Link>
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
             <div className={cn("hidden w-72 transition-all duration-240 ease-ui xl:block", heroSearchVisible ? "pointer-events-none translate-y-1 opacity-0" : "translate-y-0 opacity-100")} aria-hidden={heroSearchVisible}>
               <SearchBox variant="compact" />
             </div>
-            <ButtonLink href="/request-a-quote?mode=book" variant="secondary" className="hidden xl:inline-flex">Make a Booking</ButtonLink>
-            <ButtonLink href="/request-a-quote" variant="accent" className="hidden lg:inline-flex">Book a PRO</ButtonLink>
+            <ButtonLink href="/request-a-quote" variant="accent" className="hidden lg:inline-flex">Make a Booking</ButtonLink>
             <button onClick={() => setMenu(true)} aria-label="Open menu" className="flex h-11 w-11 items-center justify-center rounded-lg border border-border-strong lg:hidden"><Menu className="h-5 w-5" /></button>
           </div>
         </Container>
@@ -114,7 +113,7 @@ export function SiteHeader() {
               <li><Link href="/services" className="flex min-h-12 items-center border-b border-border text-base font-semibold">All services</Link></li>
             </ul>
             <ul className="mt-4">
-              {[["Book a PRO", "/request-a-quote"], ["Make a Booking", "/request-a-quote?mode=book"], ["Corporate clients", "/corporate"], ["How it works", "/how-it-works"], ["For pros", "/become-a-pro"], ["Trust and safety", "/trust-and-safety"], ["About", "/about"], ["Contact", "/contact"], ["FAQ", "/help"]].map(([l, h]) => (
+              {[["Make a Booking", "/request-a-quote?mode=book"], ["Corporate clients", "/corporate"], ["How it works", "/how-it-works"], ["For professionals", "/become-a-pro"], ["Trust and safety", "/trust-and-safety"], ["About", "/about"], ["Contact", "/contact"], ["FAQ", "/help"]].map(([l, h]) => (
                 <li key={h}><Link href={h} className="flex min-h-12 items-center border-b border-border text-base">{l}</Link></li>
               ))}
             </ul>

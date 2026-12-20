@@ -110,7 +110,7 @@ export function BrowseView({ category }: { category?: string }) {
   const clearAll = () => update({ rating: null, avail: null, price: null, q: null });
 
   const trade = category ? category.toLowerCase() : "professional";
-  const heading = `${rows.length} ${rows.length === 1 ? trade : trade === "professional" ? "professionals" : `${trade} pros`}${" in our network"}`;
+  const heading = `${rows.length} ${trade === "professional" ? (rows.length === 1 ? "professional" : "professionals") : `${trade} ${rows.length === 1 ? "professional" : "professionals"}`}${" in our network"}`;
   const wa = `https://wa.me/${digits(settings.adminPhone)}?text=${encodeURIComponent(`Hi, I'm looking for ${category ? `a ${category.toLowerCase()} professional` : "a professional"}.`)}`;
 
   const panel = (
@@ -199,7 +199,7 @@ export function BrowseView({ category }: { category?: string }) {
             </>
           ) : (
             <div className="rounded-card border border-dashed border-border-strong px-6 py-14 text-center" role="status">
-              <h3 className="text-h3">No {trade === "professional" ? "professionals" : `${trade} pros`}{" match these filters"}.</h3>
+              <h3 className="text-h3">No {trade === "professional" ? "professionals" : `${trade} professionals`}{" match these filters"}.</h3>
               <p className="mx-auto mt-2 max-w-md text-base text-muted-foreground">Try widening your search, or message us and we will arrange one for you.</p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 {activeChips.length > 0 && <Button variant="secondary" onClick={clearAll}>Clear filters</Button>}
@@ -211,7 +211,7 @@ export function BrowseView({ category }: { category?: string }) {
       </div>
 
       <Sheet open={sheet} onClose={() => setSheet(false)} title="Filters" className="sm:max-w-md"
-        footer={<div className="flex gap-3"><Button variant="secondary" className="flex-1" onClick={clearAll}>Clear</Button><Button variant="primary" className="flex-1" onClick={() => setSheet(false)}>Show {rows.length} {rows.length === 1 ? "pro" : "pros"}</Button></div>}>
+        footer={<div className="flex gap-3"><Button variant="secondary" className="flex-1" onClick={clearAll}>Clear</Button><Button variant="primary" className="flex-1" onClick={() => setSheet(false)}>Show {rows.length} {trade === "professional" ? "" : `${trade} `}{rows.length === 1 ? "professional" : "professionals"}</Button></div>}>
         {panel}
       </Sheet>
     </div>

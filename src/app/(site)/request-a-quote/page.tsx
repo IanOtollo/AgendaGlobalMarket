@@ -17,7 +17,7 @@ export const revalidate = 30;
 
 const PROMISES = [
   [ClipboardCheck, "Quoted before work starts", "The office sends you a price. Nothing begins until you agree to it."],
-  [BadgeCheck, "Verified and registered pros only", "We only send verified and registered pros to your house and property. Our staff always carry their original ID and official employment badge and uniform."],
+  [BadgeCheck, "Verified and registered professionals only", "We only send verified and registered professionals to your house and property. Our staff always carry their original ID and official employment badge and uniform."],
   [Handshake, "One partner, accountable", "You deal with the office, not with strangers. If something is wrong, we put it right."],
   [Star, "Rate the work", "When the job is done you can rate it. Only completed jobs can be rated."],
 ] as const;
