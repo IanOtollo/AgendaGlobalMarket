@@ -275,7 +275,7 @@ export function SiteRouteSkeleton({ path: forced }: { path?: string } = {}) {
   const seg = path.split("/").filter(Boolean);
   if (seg.length === 0) return <HomeSk />;
   if (seg[0] === "services") return seg.length === 2 ? <ServiceSk /> : <ServicesSk />;
-  if (seg[0] === "pros" && seg.length >= 2) return <ProSk />;
+  if (seg[0] === "professionals" && seg.length >= 2) return <ProSk />;
   if (seg[0] === "request-a-quote") return <QuoteSk />;
   if (seg[0] === "corporate") return <CorporateSk />;
   if (seg[0] === "become-a-professional") return <JoinSk />;

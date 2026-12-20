@@ -49,7 +49,7 @@ export function RatingLine({ pro }: { pro: PublicPro }) {
 export function ProCard({ pro, variant = "default", selected }: { pro: PublicPro; variant?: "default" | "compact"; selected?: boolean }) {
   const router = useRouter();
   const avail = pro.availability ? AVAIL[pro.availability] : null;
-  const href = `/pros/${pro.slug}`;
+  const href = `/professionals/${pro.slug}`;
   const onClick = (e: React.MouseEvent<HTMLAnchorElement>) => { track("pro_card_clicked", { slug: pro.slug }); navigateWithTransition(e, href, router.push); };
 
   if (variant === "compact") {

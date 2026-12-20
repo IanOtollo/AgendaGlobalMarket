@@ -47,7 +47,7 @@ export const faqLd = (items: { q: string; a: string }[]) => ({
 /** A professional is described as a Service with a Person provider: schema.org allows AggregateRating and Offer on Service (not on Person). */
 export const proLd = (p: PublicPro) => ({
   "@context": "https://schema.org", "@type": "Service", name: `${p.category} by ${p.name}`, serviceType: p.category,
-  url: abs(`/pros/${p.slug}`),
+  url: abs(`/professionals/${p.slug}`),
   provider: { "@type": "Person", name: p.name, jobTitle: p.category, ...(p.bio ? { description: p.bio } : {}) },
   ...(p.rating.count > 0 ? { aggregateRating: { "@type": "AggregateRating", ratingValue: Number(p.rating.avg.toFixed(1)), reviewCount: p.rating.count, bestRating: 5, worstRating: 1 } } : {}),
 });

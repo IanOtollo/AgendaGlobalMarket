@@ -7,7 +7,7 @@ import { Button } from "@/components/ds/button";
 import { Breadcrumbs, Container, Section } from "@/components/ds/primitives";
 import type { LegalDoc as Doc } from "@/content/legal";
 
-const LINKS: [string, string][] = [["terms", "Terms of Service"], ["privacy", "Privacy Policy"], ["cookies", "Cookie Policy"], ["pro-agreement", "Professional Agreement"], ["cancellation-refunds", "Cancellations and Refunds"], ["acceptable-use", "Acceptable Use"], ["accessibility", "Accessibility"]];
+const LINKS: [string, string][] = [["terms", "Terms of Service"], ["privacy", "Privacy Policy"], ["cookies", "Cookie Policy"], ["professional-agreement", "Professional Agreement"], ["cancellation-refunds", "Cancellations and Refunds"], ["acceptable-use", "Acceptable Use"], ["accessibility", "Accessibility"]];
 export const legalHref = (slug: string) => (slug === "accessibility" ? "/accessibility" : `/legal/${slug}`);
 
 /** Legal page template: sticky table of contents with scroll-spy, plain-language summaries, numbered clauses, print and change log. */

@@ -13,7 +13,7 @@ const RING = 2 * Math.PI * 21; // circumference of the progress ring
  */
 export function ScrollToTop() {
   // A professional's page has a bar fixed to the bottom on phones, so the arrow rides above it there; everywhere else it sits low.
-  const onProPage = (usePathname() ?? "").startsWith("/pros/");
+  const onProPage = (usePathname() ?? "").startsWith("/professionals/");
   const reduce = useReducedMotion();
   const [shown, setShown] = useState(false);
   const [progress, setProgress] = useState(0);

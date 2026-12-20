@@ -4,7 +4,7 @@ import { LegalDocView } from "@/components/site/legal-doc";
 import { JsonLd, breadcrumbLd } from "@/lib/schema";
 import { getLegalDocs, readingMinutes } from "@/content/legal";
 
-const SLUGS = ["terms", "privacy", "cookies", "pro-agreement", "cancellation-refunds", "acceptable-use"];
+const SLUGS = ["terms", "privacy", "cookies", "professional-agreement", "cancellation-refunds", "acceptable-use"];
 export const dynamicParams = false;
 export function generateStaticParams() { return SLUGS.map((slug) => ({ slug })); }
 

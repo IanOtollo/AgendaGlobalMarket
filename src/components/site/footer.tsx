@@ -64,7 +64,7 @@ export function SiteFooter({ phone, trades }: { phone: string; trades: Trade[] }
         <div className="mt-10 flex flex-col gap-4 border-t border-inverse-foreground/15 pt-8 text-small text-inverse-foreground/70 lg:flex-row lg:items-center lg:justify-between">
           <p>© {new Date().getFullYear()} {entity}.{SITE.legal.registrationNo ? ` Reg. ${SITE.legal.registrationNo}.` : ""} All rights reserved.</p>
           <ul className="flex flex-wrap gap-x-5">
-            {[["Terms", "/legal/terms"], ["Privacy", "/legal/privacy"], ["Cookies", "/legal/cookies"], ["Professional Agreement", "/legal/pro-agreement"], ["Acceptable use", "/legal/acceptable-use"], ["Accessibility", "/accessibility"]].map(([l, h]) => (
+            {[["Terms", "/legal/terms"], ["Privacy", "/legal/privacy"], ["Cookies", "/legal/cookies"], ["Professional Agreement", "/legal/professional-agreement"], ["Acceptable use", "/legal/acceptable-use"], ["Accessibility", "/accessibility"]].map(([l, h]) => (
               <li key={h}><Link href={h} className={link}>{l}</Link></li>
             ))}
           </ul>

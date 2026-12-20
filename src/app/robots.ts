@@ -5,7 +5,7 @@ import { SITE_URL } from "@/lib/schema";
 // (Real protection is the sign-in, not this file.) The sitemap lists every public page.
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/login", "/pro", "/rate/", "/api/"] }],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/login", "/pro/", "/rate/", "/api/"] }],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,
   };

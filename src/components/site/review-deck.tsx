@@ -97,7 +97,7 @@ export function ReviewDeck({ items }: { items: DeckReview[] }) {
                   <p className="mt-2 flex items-center gap-1.5 border-t border-border pt-3 text-small text-muted-foreground">
                     <BadgeCheck className="h-4 w-4 shrink-0 text-verified" aria-hidden />
                     <span className="min-w-0 truncate">Customer of{" "}
-                      <Link href={`/pros/${r.proSlug}`} tabIndex={front ? 0 : -1} onClick={(e) => e.stopPropagation()} className="font-medium text-foreground underline underline-offset-4">{r.proName}</Link>
+                      <Link href={`/professionals/${r.proSlug}`} tabIndex={front ? 0 : -1} onClick={(e) => e.stopPropagation()} className="font-medium text-foreground underline underline-offset-4">{r.proName}</Link>
                     </span>
                   </p>
                 </div>

@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   return {
     title: `${p.name}, verified ${p.category.toLowerCase()}`,
     description: `${p.name} is a verified ${p.category.toLowerCase()} professional with ${p.years} ${p.years === 1 ? "year" : "years"} of experience.${rating} Request a quote and the office coordinates the job.`,
-    alternates: { canonical: `/pros/${p.slug}` },
+    alternates: { canonical: `/professionals/${p.slug}` },
   };
 }
 
@@ -77,7 +77,7 @@ export default async function ProPage({ params }: { params: { slug: string } }) 
                   {pro.availability === "today" && <Pill tone="success"><span className="h-2 w-2 rounded-full bg-success" aria-hidden />Available today</Pill>}
                   {pro.availability === "week" && <Pill>Available this week</Pill>}
                   {pro.availability === "booked" && <Pill tone="warning">Fully booked</Pill>}
-                  <ShareButton title={`${pro.name}, ${pro.category.toLowerCase()}`} path={`/pros/${pro.slug}`} />
+                  <ShareButton title={`${pro.name}, ${pro.category.toLowerCase()}`} path={`/professionals/${pro.slug}`} />
                 </div>
               </div>
             </header>

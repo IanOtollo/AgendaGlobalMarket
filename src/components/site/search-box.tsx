@@ -43,7 +43,7 @@ export function SearchBox({ variant = "hero", className }: { variant?: "hero" | 
     return [
       ...CATEGORY_LIST.filter((c) => c.name.toLowerCase().includes(t)).map((c): Opt => ({ id: `c-${c.slug}`, group: "Services", label: c.name, sub: c.blurb, href: `/services/${c.slug}`, icon: iconOf(c.icon) })),
       ...pros.filter((p) => [p.name, p.category, ...p.qualifications].some((s) => s.toLowerCase().includes(t))).slice(0, 5)
-        .map((p): Opt => ({ id: `p-${p.slug}`, group: "Professionals", label: p.name, sub: p.category, href: `/pros/${p.slug}`, icon: User })),
+        .map((p): Opt => ({ id: `p-${p.slug}`, group: "Professionals", label: p.name, sub: p.category, href: `/professionals/${p.slug}`, icon: User })),
     ];
   }, [q, recent, pros]);
 
